@@ -1,0 +1,1285 @@
+Lean 4.24.0 --trust=0 -DwarningAsError=true
+Empty build directory. Source order follows dependencies.
+PASS IdealSieve.Denominator
+PASS IdealSieve.Pair
+PASS IdealSieve.Joint
+PASS IdealSieve.Height
+PASS IdealSieve.Exceptional
+PASS IdealSieve.Cluster
+PASS IdealSieve.Frequencies
+PASS IdealSieve.Coordinates
+PASS IdealSieve.Torus
+PASS IdealSieve.Metric
+PASS IdealSieve.Local
+PASS IdealSieve.Phase
+PASS IdealSieve.Grid
+PASS IdealSieve.Difference
+PASS IdealSieve.Sampling
+PASS IdealSieve.Families
+PASS IdealSieve.Shift
+PASS IdealSieve.Mesh
+PASS IdealSieve.Sieve
+PASS IdealSieve.Powers
+PASS IdealSieve.Corollaries
+PASS IdealSieve.Quadratic
+PASS IdealSieve.Codifferent
+PASS IdealSieve.Residue
+PASS IdealSieve.PrincipalCharacters
+PASS IdealSieve.ResidueBijection
+PASS IdealSieve.Discs
+PASS IdealSieve.Elements
+PASS IdealSieve.Baseline
+PASS IdealSieve.Balance
+PASS IdealSieve.UnitAction
+PASS IdealSieve.Rectangles
+PASS IdealSieve.Annihilator
+PASS IdealSieve.Totient
+PASS IdealSieve.IdealCount
+PASS IdealSieve.DivisorMean
+PASS IdealSieve.PrincipalDensity
+PASS IdealSieve.PowerCount
+PASS IdealSieve.VolumeLower
+PASS IdealSieve.TestVectors
+PASS IdealSieve.Sharpness
+PASS IdealSieve.UnitOrder
+PASS IdealSieve.LocalValues
+PASS IdealSieve.FiniteHeight
+PASS IdealSieve.FiniteContact
+PASS IdealSieve.LogHeight
+PASS IdealSieve.Hypothesis
+PASS IdealSieve.Standard
+PASS IdealSieve.StandardSums
+PASS IdealSieve.StandardFamilies
+PASS IdealSieve.StandardElements
+PASS IdealSieve.Translation
+PASS Conventions
+--- Check.lean ---
+def IdealSieve.NumberFieldJointRadical.{u_2} : (K : Type u_2) → [inst : Field K] → [NumberField K] → Prop :=
+fun K [Field K] [NumberField K] =>
+  ∀ (m : ℕ),
+    0 < m →
+      ∀ (τ : ℝ),
+        0 < τ →
+          ∃ P C,
+            P ≠ 0 ∧
+              0 < C ∧
+                ∀ (z : Fin m → K),
+                  (MvPolynomial.eval z) P ≠ 0 →
+                    (∀ (i : Fin m), z i ≠ 0) →
+                      (∀ (i : Fin m), z i ≠ 1) →
+                        ∏ i, IdealSieve.height (z i) ≤
+                          C * IdealSieve.mass (IdealSieve.joint z) * ∏ i, IdealSieve.height (z i) ^ τ
+def IdealSieve.Budget.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → ℝ → ℝ → Ideal (NumberField.RingOfIntegers K) → Prop :=
+fun {K} [Field K] [NumberField K] B A I => IdealSieve.mass I ≤ B ∧ IdealSieve.mass I * IdealSieve.supportMass I ≤ A
+def IdealSieve.contact.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → K → Ideal (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] z => IdealSieve.num z * IdealSieve.den z * IdealSieve.num (1 - z)
+def IdealSieve.joint.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → {m : ℕ} → (Fin m → K) → Ideal (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] {m} z => UniqueFactorizationMonoid.radical (∏ i, IdealSieve.contact (z i))
+def IdealSieve.height.{u_1} : {K : Type u_1} → [inst : Field K] → [NumberField K] → K → ℝ :=
+fun {K} [Field K] [NumberField K] z => IdealSieve.mass (IdealSieve.den z) * ∏ v, max 1 (v z) ^ v.mult
+def IdealSieve.den.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → K → Ideal (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] x => IdealSieve.multipliers x 1
+def IdealSieve.num.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → K → Ideal (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] x => ⋯.choose
+def IdealSieve.codifferent.{u_2} : (K : Type u_2) → [inst : Field K] → [inst_1 : NumberField K] → IdealSieve.Fr K :=
+fun K [Field K] [NumberField K] => FractionalIdeal.dual ℤ ℚ 1
+@[reducible] def IdealSieve.Freq.{u_2} : (K : Type u_2) → [inst : Field K] → [NumberField K] → Type u_2 :=
+fun K [Field K] [NumberField K] => K ⧸ IdealSieve.traceLattice K
+def IdealSieve.project.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → K →ₗ[NumberField.RingOfIntegers K] IdealSieve.Freq K :=
+fun {K} [Field K] [NumberField K] => (IdealSieve.traceLattice K).mkQ
+def IdealSieve.conductor.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → IdealSieve.Freq K → Ideal (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] α =>
+  LinearMap.ker (LinearMap.toSpanSingleton (NumberField.RingOfIntegers K) (IdealSieve.Freq K) α)
+def IdealSieve.Allowed.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → ℝ → ℝ → IdealSieve.Freq K → Prop :=
+fun {K} [Field K] [NumberField K] B R α =>
+  IdealSieve.mass (IdealSieve.conductor α) ≤ B ∧ IdealSieve.supportMass (IdealSieve.conductor α) ≤ R
+def IdealSieve.Inside.{u_1} : {K : Type u_1} → [inst : Field K] → K → IdealSieve.Centre K → ℝ → Prop :=
+fun {K} [Field K] x θ r => ∀ (v : NumberField.InfinitePlace K), ‖v.embedding x - θ v‖ ≤ r
+def IdealSieve.Hits.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → IdealSieve.Freq K → IdealSieve.Centre K → ℝ → Prop :=
+fun {K} [Field K] [NumberField K] α θ r => ∃ x, IdealSieve.project x = α ∧ IdealSieve.Inside x θ r
+def IdealSieve.family.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [inst_1 : NumberField K] → ℝ → ℝ → Finset (IdealSieve.Freq K) :=
+fun K [Field K] [NumberField K] B R => {α ∈ ⋯.toFinset | IdealSieve.supportMass (IdealSieve.conductor α) ≤ R}
+def IdealSieve.box.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → IdealSieve.Centre K → ℝ → Finset (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] w N => ⋯.toFinset
+def IdealSieve.character.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → IdealSieve.Freq K → NumberField.RingOfIntegers K → ℂ :=
+fun {K} [Field K] [NumberField K] α n => IdealSieve.phase ↑((Algebra.trace ℚ K) (IdealSieve.lift α * ↑n))
+def IdealSieve.transform.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      Finset (NumberField.RingOfIntegers K) → (NumberField.RingOfIntegers K → ℂ) → IdealSieve.Freq K → ℂ :=
+fun {K} [Field K] [NumberField K] s c α => ∑ n ∈ s, c n * IdealSieve.character α n
+def IdealSieve.energy.{u_1} : {K : Type u_1} →
+  [inst : Field K] → Finset (NumberField.RingOfIntegers K) → (NumberField.RingOfIntegers K → ℂ) → ℝ :=
+fun {K} [Field K] s c => ∑ n ∈ s, ‖c n‖ ^ 2
+def IdealSieve.Full.{u_1} : {K : Type u_1} → [inst : Field K] → ℕ → Ideal (NumberField.RingOfIntegers K) → Prop :=
+fun {K} [Field K] h I => ∀ (p : Ideal (NumberField.RingOfIntegers K)), p ≠ 0 → p.IsPrime → p ∣ I → p ^ h ∣ I
+def IdealSieve.primitive.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → Ideal (NumberField.RingOfIntegers K) → Finset (IdealSieve.Freq K) :=
+fun {K} [Field K] [NumberField K] I => {α ∈ ⋯.toFinset | IdealSieve.conductor α = I}
+def IdealSieve.ideals.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [NumberField K] → ℝ → Finset (Ideal (NumberField.RingOfIntegers K)) :=
+fun K [Field K] [NumberField K] Q => {I ∈ ⋯.toFinset | I ≠ 0 ∧ IdealSieve.mass I ≤ Q}
+def IdealSieve.powers.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [inst_1 : NumberField K] → ℕ → ℝ → Finset (IdealSieve.Freq K) :=
+fun K [Field K] [NumberField K] h Q => (IdealSieve.ideals K Q).biUnion fun I => IdealSieve.primitive (I ^ h)
+def IdealSieve.fullFamily.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [inst_1 : NumberField K] → ℕ → ℝ → Finset (IdealSieve.Freq K) :=
+fun K [Field K] [NumberField K] h B => {α ∈ ⋯.toFinset | IdealSieve.Full h (IdealSieve.conductor α)}
+def IdealSieve.disc.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [NumberField K] → ℝ → Finset (NumberField.RingOfIntegers K) :=
+fun K [Field K] [NumberField K] N => IdealSieve.box 0 N
+def IdealSieve.generators.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [NumberField K] → ℝ → Finset (NumberField.RingOfIntegers K) :=
+fun K [Field K] [NumberField K] Q => (IdealSieve.disc K Q).erase 0
+def IdealSieve.reducedResidues.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → (q : NumberField.RingOfIntegers K) → Finset (IdealSieve.Residue q) :=
+fun {K} [Field K] [NumberField K] q => if hq : q ≠ 0 then Finset.filter IsUnit Finset.univ else ∅
+def IdealSieve.elementTransform.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [NumberField K] →
+      K →
+        Finset (NumberField.RingOfIntegers K) →
+          (NumberField.RingOfIntegers K → ℂ) → {q : NumberField.RingOfIntegers K} → IdealSieve.Residue q → ℂ :=
+fun {K} [Field K] [NumberField K] δ s c {q} r =>
+  ∑ n ∈ s, c n * IdealSieve.phase ↑((Algebra.trace ℚ K) (↑n * ↑(IdealSieve.representative r) / ↑q / δ))
+def IdealSieve.elementSum.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → K → ℕ → ℝ → ℝ → (NumberField.RingOfIntegers K → ℂ) → ℝ :=
+fun {K} [Field K] [NumberField K] δ h Q N c =>
+  ∑ q ∈ IdealSieve.generators K Q,
+    ∑ r ∈ IdealSieve.reducedResidues (q ^ h), ‖IdealSieve.elementTransform δ (IdealSieve.disc K N) c r‖ ^ 2
+def IdealSieve.rect.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [NumberField K] → IdealSieve.Centre K → (NumberField.InfinitePlace K → ℝ) → Finset (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] w r =>
+  {n ∈ ⋯.toFinset | ∀ (v : NumberField.InfinitePlace K), ‖v.embedding ↑n - w v‖ ≤ r v}
+def IdealSieve.content.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → (NumberField.InfinitePlace K → ℝ) → ℝ :=
+fun {K} [Field K] [NumberField K] r => ∏ v, r v ^ v.mult
+def IdealSieve.absoluteLog.{u_1} : {K : Type u_1} → [inst : Field K] → [NumberField K] → K → ℝ :=
+fun {K} [Field K] [NumberField K] x =>
+  (∑ᶠ (w : NumberField.FinitePlace K), Real.log (max 1 (w x)) + ∑ v, ↑v.mult * Real.log (max 1 ‖v.embedding x‖)) /
+    ↑(Module.finrank ℚ K)
+def IdealSieve.placeStep.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → {m : ℕ} → (Fin m → K) → NumberField.FinitePlace K → ℝ :=
+fun {K} [Field K] [NumberField K] {m} z w =>
+  if ∀ (i : Fin m), w (z i) = 1 ∧ w (1 - z i) = 1 then 0 else Real.log ↑(Ideal.absNorm w.maximalIdeal.asIdeal)
+@[reducible] def IdealSieve.Standard.Point.{u_2} : (K : Type u_2) → [inst : Field K] → [NumberField K] → Type u_2 :=
+fun K [Field K] [NumberField K] => K ⧸ ↑(FractionalIdeal.dual ℤ ℚ 1)
+def IdealSieve.Standard.annihilator.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → IdealSieve.Standard.Point K → Ideal (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] α => { carrier := {b | b • α = 0}, add_mem' := ⋯, zero_mem' := ⋯, smul_mem' := ⋯ }
+def IdealSieve.Standard.spectrum.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [inst_1 : NumberField K] → ℝ → ℝ → Set (IdealSieve.Standard.Point K) :=
+fun K [Field K] [NumberField K] B R =>
+  {α |
+    ↑(Ideal.absNorm (IdealSieve.Standard.annihilator α)) ≤ B ∧
+      ↑(Ideal.absNorm (IdealSieve.Standard.annihilator α).radical) ≤ R}
+def IdealSieve.Standard.near.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → (NumberField.InfinitePlace K → ℂ) → ℝ → ℝ → ℝ → Set (IdealSieve.Standard.Point K) :=
+fun {K} [Field K] [NumberField K] θ B R ε =>
+  {α |
+    α ∈ IdealSieve.Standard.spectrum K B R ∧
+      ∃ x,
+        Submodule.Quotient.mk x = α ∧
+          ∀ (v : NumberField.InfinitePlace K), ‖v.embedding x - θ v‖ ≤ (B ^ (1 + ε) * R) ^ (-1 / ↑(Module.finrank ℚ K))}
+def IdealSieve.Standard.window.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → (NumberField.InfinitePlace K → ℂ) → ℝ → Set (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] [NumberField K] w N =>
+  {n | ∀ (v : NumberField.InfinitePlace K), ‖v.embedding ↑n - w v‖ ≤ N ^ (1 / ↑(Module.finrank ℚ K))}
+def IdealSieve.Standard.wave.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [NumberField K] → K → NumberField.RingOfIntegers K → ℂ :=
+fun {K} [Field K] [NumberField K] x n => Complex.exp (2 * ↑Real.pi * Complex.I * ↑((Algebra.trace ℚ K) (↑n * x)))
+def IdealSieve.Standard.integralSum.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [NumberField K] → Set (NumberField.RingOfIntegers K) → (NumberField.RingOfIntegers K → ℂ) → K → ℂ :=
+fun {K} [Field K] [NumberField K] W c x =>
+  ∑ᶠ (n : NumberField.RingOfIntegers K) (_ : n ∈ W), c n * IdealSieve.Standard.wave x n
+def IdealSieve.Standard.squareSum.{u_1} : {K : Type u_1} →
+  [inst : Field K] → Set (NumberField.RingOfIntegers K) → (NumberField.RingOfIntegers K → ℂ) → ℝ :=
+fun {K} [Field K] W c => ∑ᶠ (n : NumberField.RingOfIntegers K) (_ : n ∈ W), ‖c n‖ ^ 2
+def IdealSieve.Standard.sampled.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      Set (IdealSieve.Standard.Point K) →
+        Set (NumberField.RingOfIntegers K) →
+          (NumberField.RingOfIntegers K → ℂ) → (IdealSieve.Standard.Point K → K) → ℝ :=
+fun {K} [Field K] [NumberField K] S W c ρ =>
+  ∑ᶠ (α : IdealSieve.Standard.Point K) (_ : α ∈ S), ‖IdealSieve.Standard.integralSum W c (ρ α)‖ ^ 2
+def IdealSieve.Standard.roots.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [NumberField K] → ℝ → Set (Ideal (NumberField.RingOfIntegers K)) :=
+fun K [Field K] [NumberField K] Q => {I | I ≠ ⊥ ∧ ↑(Ideal.absNorm I) ≤ Q}
+def IdealSieve.Standard.fibre.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → Ideal (NumberField.RingOfIntegers K) → Set (IdealSieve.Standard.Point K) :=
+fun {K} [Field K] [NumberField K] I => {α | IdealSieve.Standard.annihilator α = I}
+def IdealSieve.Standard.thick.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [inst_1 : NumberField K] → ℕ → ℝ → Set (IdealSieve.Standard.Point K) :=
+fun K [Field K] [NumberField K] h B =>
+  {α |
+    ↑(Ideal.absNorm (IdealSieve.Standard.annihilator α)) ≤ B ∧
+      ∀ (p : Ideal (NumberField.RingOfIntegers K)),
+        p ≠ ⊥ → p.IsPrime → IdealSieve.Standard.annihilator α ≤ p → IdealSieve.Standard.annihilator α ≤ p ^ h}
+def IdealSieve.Standard.iterated.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      ℕ →
+        ℝ →
+          Set (NumberField.RingOfIntegers K) →
+            (NumberField.RingOfIntegers K → ℂ) → (IdealSieve.Standard.Point K → K) → ℝ :=
+fun {K} [Field K] [NumberField K] h Q W c ρ =>
+  ∑ᶠ (I : Ideal (NumberField.RingOfIntegers K)) (_ : I ∈ IdealSieve.Standard.roots K Q),
+    IdealSieve.Standard.sampled (IdealSieve.Standard.fibre (I ^ h)) W c ρ
+def IdealSieve.Standard.rectangle.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    (NumberField.InfinitePlace K → ℂ) → (NumberField.InfinitePlace K → ℝ) → Set (NumberField.RingOfIntegers K) :=
+fun {K} [Field K] w r => {n | ∀ (v : NumberField.InfinitePlace K), ‖v.embedding ↑n - w v‖ ≤ r v}
+def IdealSieve.Standard.normDisc.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [NumberField K] → ℝ → Set (NumberField.RingOfIntegers K) :=
+fun K [Field K] [NumberField K] N => {n | ↑|(Algebra.norm ℚ) ↑n| ≤ N}
+def IdealSieve.Standard.moduli.{u_2} : (K : Type u_2) →
+  [inst : Field K] → [NumberField K] → ℝ → Set (NumberField.RingOfIntegers K) :=
+fun K [Field K] [NumberField K] Q => {q | q ∈ IdealSieve.Standard.normDisc K Q ∧ q ≠ 0}
+def IdealSieve.Standard.elements.{u_1} : {K : Type u_1} →
+  [inst : Field K] →
+    [NumberField K] →
+      K →
+        ℕ →
+          ℝ →
+            ℝ →
+              (NumberField.RingOfIntegers K → ℂ) →
+                ((q : NumberField.RingOfIntegers K) → IdealSieve.Standard.Residues q → NumberField.RingOfIntegers K) →
+                  ℝ :=
+fun {K} [Field K] [NumberField K] δ h Q N c ρ =>
+  ∑ᶠ (q : NumberField.RingOfIntegers K) (_ : q ∈ IdealSieve.Standard.moduli K Q) (r :
+    IdealSieve.Standard.Residues (q ^ h)) (_ : r ∈ {r | IsUnit r}),
+    ‖IdealSieve.Standard.integralSum (IdealSieve.Standard.normDisc K N) c (↑(ρ (q ^ h) r) / (δ * ↑q ^ h))‖ ^ 2
+IdealSieve.ideal_radical.{u_1} {K : Type u_1} [Field K] [NumberField K] {I : Ideal (NumberField.RingOfIntegers K)}
+  (hi : I ≠ 0) : I.radical = UniqueFactorizationMonoid.radical I
+IdealSieve.finite_ratio.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K)) {x : K} (hx : x ≠ 0) :
+  (NumberField.FinitePlace.equivHeightOneSpectrum.symm v) x * IdealSieve.mass (v.maxPowDividing (IdealSieve.num x)) =
+    IdealSieve.mass (v.maxPowDividing (IdealSieve.den x))
+IdealSieve.finite_height_factor.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K)) {x : K} (hx : x ≠ 0) :
+  max 1 ((NumberField.FinitePlace.equivHeightOneSpectrum.symm v) x) =
+    IdealSieve.mass (v.maxPowDividing (IdealSieve.den x))
+IdealSieve.den_product.{u_1} {K : Type u_1} [Field K] [NumberField K] {x : K} (hx : x ≠ 0) :
+  ∏ᶠ (w : NumberField.FinitePlace K), max 1 (w x) = IdealSieve.mass (IdealSieve.den x)
+IdealSieve.height_by_places.{u_1} {K : Type u_1} [Field K] [NumberField K] (x : K) :
+  IdealSieve.height x = (∏ᶠ (w : NumberField.FinitePlace K), max 1 (w x)) * ∏ v, max 1 ‖v.embedding x‖ ^ v.mult
+IdealSieve.absoluteLog_eq.{u_1} {K : Type u_1} [Field K] [NumberField K] {x : K} (hx : x ≠ 0) :
+  IdealSieve.absoluteLog x = Real.log (IdealSieve.height x) / ↑(IdealSieve.deg K)
+IdealSieve.joint_by_places.{u_1} {K : Type u_1} [Field K] [NumberField K] {m : ℕ} {z : Fin m → K}
+  (h₀ : ∀ (i : Fin m), z i ≠ 0) (h₁ : ∀ (i : Fin m), z i ≠ 1) :
+  Real.log (IdealSieve.mass (IdealSieve.joint z)) = ∑ᶠ (w : NumberField.FinitePlace K), IdealSieve.placeStep z w
+IdealSieve.marked_places.{u_1} {K : Type u_1} [Field K] [NumberField K] {m : ℕ} {z : Fin m → K}
+  (h₀ : ∀ (i : Fin m), z i ≠ 0) (h₁ : ∀ (i : Fin m), z i ≠ 1)
+  (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K)) :
+  (∀ (i : Fin m),
+      (NumberField.FinitePlace.equivHeightOneSpectrum.symm v) (z i) = 1 ∧
+        (NumberField.FinitePlace.equivHeightOneSpectrum.symm v) (1 - z i) = 1) ↔
+    v.asIdeal ∉ UniqueFactorizationMonoid.primeFactors (∏ i, IdealSieve.contact (z i))
+IdealSieve.log_conversion.{u_1} {K : Type u_1} [Field K] [NumberField K] {m : ℕ} {z : Fin m → K}
+  (h₀ : ∀ (i : Fin m), z i ≠ 0) (h₁ : ∀ (i : Fin m), z i ≠ 1) (τ : ℝ) {C : ℝ} (hc : 0 < C) :
+  (1 - τ) * ∑ i, IdealSieve.absoluteLog (z i) ≤
+      (∑ᶠ (w : NumberField.FinitePlace K), IdealSieve.placeStep z w) / ↑(IdealSieve.deg K) +
+        Real.log C / ↑(IdealSieve.deg K) ↔
+    ∏ i, IdealSieve.height (z i) ≤ C * IdealSieve.mass (IdealSieve.joint z) * ∏ i, IdealSieve.height (z i) ^ τ
+IdealSieve.jr_places_iff.{u_2} (K : Type u_2) [Field K] [NumberField K] :
+  IdealSieve.NumberFieldJointRadical K ↔
+    ∀ (m : ℕ),
+      0 < m →
+        ∀ (τ : ℝ),
+          0 < τ →
+            ∃ P A,
+              P ≠ 0 ∧
+                ∀ (z : Fin m → K),
+                  (MvPolynomial.eval z) P ≠ 0 →
+                    (∀ (i : Fin m), z i ≠ 0) →
+                      (∀ (i : Fin m), z i ≠ 1) →
+                        (1 - τ) * ∑ i, IdealSieve.absoluteLog (z i) ≤
+                          (∑ᶠ (w : NumberField.FinitePlace K), IdealSieve.placeStep z w) / ↑(Module.finrank ℚ K) + A
+IdealSieve.jr_of_rational_polynomial.{u_2} (K : Type u_2) [Field K] [NumberField K]
+  (h :
+    ∀ (m : ℕ),
+      0 < m →
+        ∀ (τ : ℝ),
+          0 < τ →
+            ∃ P A,
+              P ≠ 0 ∧
+                ∀ (z : Fin m → K),
+                  (MvPolynomial.aeval z) P ≠ 0 →
+                    (∀ (i : Fin m), z i ≠ 0) →
+                      (∀ (i : Fin m), z i ≠ 1) →
+                        (1 - τ) * ∑ i, IdealSieve.absoluteLog (z i) ≤
+                          (∑ᶠ (w : NumberField.FinitePlace K), IdealSieve.placeStep z w) / ↑(Module.finrank ℚ K) + A) :
+  IdealSieve.NumberFieldJointRadical K
+IdealSieve.grid_bound.{u_1} {K : Type u_1} [Field K] {m : ℕ} {P : MvPolynomial (Fin m) K} (hp : P ≠ 0) (s : Finset K)
+  (h : ∀ (z : Fin m → K), (∀ (i : Fin m), z i ∈ s) → (MvPolynomial.eval z) P = 0) : s.card ≤ P.totalDegree
+IdealSieve.ratio_height_lower.{u_1} {K : Type u_1} [Field K] [NumberField K] {x y : K} (h : x ≠ y) :
+  IdealSieve.mass (IdealSieve.den (IdealSieve.ratio x y)) * IdealSieve.vol x ≤
+    IdealSieve.height (IdealSieve.ratio x y) * IdealSieve.vol (x - y)
+IdealSieve.ratio_saving.{u_1} {K : Type u_1} [Field K] [NumberField K] {x y : K} {L T U : ℝ} (h : x ≠ y) (ht : 0 ≤ T)
+  (hc : ∀ (v : NumberField.InfinitePlace K), v (x - y) * T ≤ L)
+  (hu : IdealSieve.mass (IdealSieve.den x) * IdealSieve.supportMass (IdealSieve.den x) * U ≤ T ^ IdealSieve.deg K) :
+  IdealSieve.mass (IdealSieve.den (IdealSieve.ratio x y)) * IdealSieve.mass (IdealSieve.num x) *
+        IdealSieve.supportMass (IdealSieve.den x) *
+      U ≤
+    L ^ IdealSieve.deg K * IdealSieve.height (IdealSieve.ratio x y)
+IdealSieve.joint_mass.{u_1} {K : Type u_1} [Field K] [NumberField K] {m : ℕ} (hm : m ≠ 0) {y : K} (hy : y ≠ 0)
+  {x : Fin m → K} (hx : ∀ (i : Fin m), x i ≠ 0) (h : ∀ (i : Fin m), x i ≠ y) :
+  IdealSieve.mass (IdealSieve.joint fun i => IdealSieve.ratio (x i) y) ≤
+    IdealSieve.mass (IdealSieve.num y) * IdealSieve.mass (IdealSieve.den y) *
+      ∏ i,
+        IdealSieve.mass (IdealSieve.den (IdealSieve.ratio (x i) y)) * IdealSieve.mass (IdealSieve.num (x i)) *
+          IdealSieve.supportMass (IdealSieve.den (x i))
+IdealSieve.tuple_ceiling.{u_1} {K : Type u_1} [Field K] [NumberField K] {s : Finset K} {B A T L C ε : ℝ} {m : ℕ}
+  (hs : IdealSieve.Patch s B A T L) (hl : 0 < L) (hb : 1 ≤ B) (ht : 1 ≤ T) (ha : A * B ^ ε ≤ T ^ IdealSieve.deg K)
+  (hc : 0 < C) (he : 0 < ε) (hm : 0 < m) (hε : 6 ≤ ε * ↑m) {y : K} (hy : y ∈ s) (hyn : y ≠ 0) {x : Fin m → K}
+  (hx : ∀ (i : Fin m), x i ∈ s) (hxn : ∀ (i : Fin m), x i ≠ 0) (hd : ∀ (i : Fin m), x i ≠ y)
+  (hi :
+    ∏ i, IdealSieve.height (IdealSieve.ratio (x i) y) ≤
+      C * IdealSieve.mass (IdealSieve.joint fun i => IdealSieve.ratio (x i) y) *
+        ∏ i, IdealSieve.height (IdealSieve.ratio (x i) y) ^ (ε / 4)) :
+  B ≤ C * L ^ IdealSieve.deg K * (L ^ IdealSieve.deg K) ^ m * ((L ^ IdealSieve.deg K) ^ (ε / 4)) ^ m
+IdealSieve.patch_bound.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {L ε : ℝ} (hl : 0 < L) (he : 0 < ε) :
+  ∃ M,
+    ∀ {B A T : ℝ},
+      1 ≤ B → 1 ≤ T → A * B ^ ε ≤ T ^ IdealSieve.deg K → ∀ (s : Finset K), IdealSieve.Patch s B A T L → s.card ≤ M
+IdealSieve.conductor_eq_one_iff.{u_1} {K : Type u_1} [Field K] [NumberField K] (α : IdealSieve.Freq K) :
+  IdealSieve.conductor α = 1 ↔ α = 0
+IdealSieve.conductor_ne_zero.{u_1} {K : Type u_1} [Field K] [NumberField K] (α : IdealSieve.Freq K) :
+  IdealSieve.conductor α ≠ 0
+IdealSieve.mem_codifferent.{u_1} {K : Type u_1} [Field K] [NumberField K] {x : K} :
+  x ∈ IdealSieve.codifferent K ↔ ∀ (a : NumberField.RingOfIntegers K), ∃ m, ↑m = (Algebra.trace ℚ K) (x * ↑a)
+IdealSieve.mem_conductor_project.{u_1} {K : Type u_1} [Field K] [NumberField K] {x : K}
+  {b : NumberField.RingOfIntegers K} :
+  b ∈ IdealSieve.conductor (IdealSieve.project x) ↔ x * ↑b ∈ IdealSieve.codifferent K
+IdealSieve.exists_scale.{u_2} (K : Type u_2) [Field K] [NumberField K] :
+  ∃ η, 0 < η ∧ ∀ u ∈ IdealSieve.codifferent K, ↑η * u ∈ 1
+IdealSieve.project_eq_iff_coords.{u_1} {K : Type u_1} [Field K] [NumberField K] {x y : K} :
+  IdealSieve.project x = IdealSieve.project y ↔
+    ∀ (i : IdealSieve.Index K), ∃ m, ↑m = (IdealSieve.coords K) x i - (IdealSieve.coords K) y i
+IdealSieve.traceEquiv_project.{u_1} {K : Type u_1} [Field K] [NumberField K] (x : K) (i : IdealSieve.Index K) :
+  (IdealSieve.traceEquiv K) (IdealSieve.project x) i = ↑((Algebra.trace ℚ K) (x * (NumberField.integralBasis K) i))
+IdealSieve.primitive_card.{u_1} {K : Type u_1} [Field K] [NumberField K] {I : Ideal (NumberField.RingOfIntegers K)}
+  (hi : I ≠ 0) :
+  ↑(IdealSieve.primitive I).card =
+    IdealSieve.mass I * ∏ p ∈ UniqueFactorizationMonoid.primeFactors I, (1 - 1 / IdealSieve.mass p)
+IdealSieve.primitive_le.{u_1} {K : Type u_1} [Field K] [NumberField K] {I : Ideal (NumberField.RingOfIntegers K)}
+  (hi : I ≠ 0) : (IdealSieve.primitive I).card ≤ Ideal.absNorm I
+IdealSieve.killed_card.{u_1} {K : Type u_1} [Field K] [NumberField K] {I : Ideal (NumberField.RingOfIntegers K)}
+  (hi : I ≠ 0) : (IdealSieve.killed I).card = Ideal.absNorm I
+IdealSieve.prime_mass.{u_1} {K : Type u_1} [Field K] [NumberField K] {p : Ideal (NumberField.RingOfIntegers K)}
+  (hp : Prime p) : 2 ≤ IdealSieve.mass p
+IdealSieve.local_count.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) :
+  ∃ M,
+    ∀ {B R : ℝ},
+      2 ≤ B →
+        1 ≤ R →
+          ∀ (θ : IdealSieve.Centre K) (s : Finset (IdealSieve.Freq K)),
+            (∀ α ∈ s, IdealSieve.Allowed B R α) →
+              (∀ α ∈ s, IdealSieve.Hits α θ (1 / IdealSieve.radius K (B ^ (1 + ε) * R))) → s.card ≤ M
+IdealSieve.critical_balls.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) :
+  ∃ M,
+    ∀ {B R : ℝ},
+      2 ≤ B →
+        1 ≤ R →
+          ∀ (θ : IdealSieve.Centre K), (IdealSieve.hits θ B R (1 / IdealSieve.radius K (B ^ (1 + ε) * R))).card ≤ M
+IdealSieve.sampled_energy.{u_1, u_2, u_3} {ι : Type u_1} {α : Type u_2} {β : Type u_3} [Fintype ι] {L M : ℕ}
+  (hl : 0 < L) (s : Finset α) (a : α → IdealSieve.Grid ι L) (c : α → ℂ) (ha : Set.InjOn a ↑s) (t : Finset β)
+  (p : β → ι → ℝ) (b : β → IdealSieve.Grid ι L) (hp : ∀ x ∈ t, ∀ (j : ι), |IdealSieve.residual (b x) (p x) j| ≤ 1 / ↑L)
+  (hb : ∀ (i : IdealSieve.Grid ι L), {x ∈ t | b x = i}.card ≤ M) :
+  ∑ x ∈ t, ‖∑ n ∈ s, c n * IdealSieve.wave (a n) (p x)‖ ^ 2 ≤
+    IdealSieve.sampleFactor (Fintype.card ι) * ↑M * ↑L ^ Fintype.card ι * ∑ n ∈ s, ‖c n‖ ^ 2
+IdealSieve.sieve_of_density.{u_1} {K : Type u_1} [Field K] [NumberField K] {M : ℕ} {X N : ℝ} (hx : 1 ≤ X) (hn : 1 ≤ N)
+  (t : Finset (IdealSieve.Freq K))
+  (ht :
+    ∀ {L : ℕ} (hl : 0 < L),
+      IdealSieve.radius K X ≤ ↑L →
+        ∀ (b : IdealSieve.Grid (IdealSieve.Index K) L), {α ∈ t | IdealSieve.cell hl α = b}.card ≤ M)
+  (w : IdealSieve.Centre K) (s : Finset (NumberField.RingOfIntegers K)) (hs : s ⊆ IdealSieve.box w N)
+  (c : NumberField.RingOfIntegers K → ℂ) :
+  ∑ α ∈ t, ‖IdealSieve.transform s c α‖ ^ 2 ≤ IdealSieve.sieveFactor K M * (N + X) * IdealSieve.energy s c
+IdealSieve.budget_sieve.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B A X N : ℝ},
+        1 ≤ B →
+          1 ≤ X →
+            A * B ^ ε ≤ X →
+              1 ≤ N →
+                ∀ (w : IdealSieve.Centre K),
+                  ∀ s ⊆ IdealSieve.box w N,
+                    ∀ (t : Finset (IdealSieve.Freq K)),
+                      (∀ α ∈ t, IdealSieve.Budget B A (IdealSieve.conductor α)) →
+                        ∀ (c : NumberField.RingOfIntegers K → ℂ),
+                          ∑ α ∈ t, ‖IdealSieve.transform s c α‖ ^ 2 ≤ C * (N + X) * IdealSieve.energy s c
+IdealSieve.radical_sieve.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B R N : ℝ},
+        2 ≤ B →
+          1 ≤ R →
+            1 ≤ N →
+              ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+                ∑ α ∈ IdealSieve.family K B R, ‖IdealSieve.transform (IdealSieve.box w N) c α‖ ^ 2 ≤
+                  C * (N + B ^ (1 + ε) * R) * IdealSieve.energy (IdealSieve.box w N) c
+IdealSieve.power_sieve.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {Q N : ℝ},
+        2 ≤ Q →
+          1 ≤ N →
+            ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+              ∑ I ∈ IdealSieve.ideals K Q,
+                  ∑ α ∈ IdealSieve.primitive (I ^ h), ‖IdealSieve.transform (IdealSieve.box w N) c α‖ ^ 2 ≤
+                C * (N + Q ^ (↑h + 1 + ε)) * IdealSieve.energy (IdealSieve.box w N) c
+IdealSieve.full_iff.{u_1} {K : Type u_1} [Field K] [NumberField K] {I : Ideal (NumberField.RingOfIntegers K)}
+  (hi : I ≠ 0) {h : ℕ} : IdealSieve.Full h I ↔ UniqueFactorizationMonoid.radical I ^ h ∣ I
+IdealSieve.full_sieve.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ}
+  (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B N : ℝ},
+        2 ≤ B →
+          1 ≤ N →
+            ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+              ∑ α ∈ IdealSieve.fullFamily K h B, ‖IdealSieve.transform (IdealSieve.box w N) c α‖ ^ 2 ≤
+                C * (N + B ^ (1 + 1 / ↑h + ε)) * IdealSieve.energy (IdealSieve.box w N) c
+IdealSieve.exists_sqrt_discr.{u_2} (K : Type u_2) [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K] :
+  ∃ δ, δ ^ 2 = ↑(NumberField.discr K)
+IdealSieve.quadratic_codifferent.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  {δ : K} (hδ : δ ^ 2 = ↑(NumberField.discr K)) (x : K) : x ∈ IdealSieve.codifferent K ↔ IsIntegral ℤ (δ * x)
+IdealSieve.codifferent_eq_line.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K] {δ : K}
+  (hδ : δ ^ 2 = ↑(NumberField.discr K)) : IdealSieve.codifferent K = IdealSieve.line δ⁻¹
+IdealSieve.residuePoint_bijOn.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K] {δ : K}
+  (hδ : δ ^ 2 = ↑(NumberField.discr K)) {q : NumberField.RingOfIntegers K} (hq : q ≠ 0) :
+  Set.BijOn (IdealSieve.residuePoint δ) ↑(IdealSieve.reducedResidues q) ↑(IdealSieve.primitive (IdealSieve.principal q))
+IdealSieve.mem_reduced_power.{u_1} {K : Type u_1} [Field K] [NumberField K] {q : NumberField.RingOfIntegers K}
+  (hq : q ≠ 0) {h : ℕ} (hh : 0 < h) (r : IdealSieve.Residue (q ^ h)) :
+  r ∈ IdealSieve.reducedResidues (q ^ h) ↔ IsCoprime (IdealSieve.representative r) q
+IdealSieve.element_power_sum.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K] {δ : K}
+  (hδ : δ ^ 2 = ↑(NumberField.discr K)) {q : NumberField.RingOfIntegers K} (hq : q ≠ 0) (h : ℕ)
+  (s : Finset (NumberField.RingOfIntegers K)) (c : NumberField.RingOfIntegers K → ℂ) :
+  ∑ r ∈ IdealSieve.reducedResidues (q ^ h), ‖IdealSieve.elementTransform δ s c r‖ ^ 2 =
+    ∑ α ∈ IdealSieve.primitive (IdealSieve.principal q ^ h), ‖IdealSieve.transform s c α‖ ^ 2
+IdealSieve.element_identity.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] {δ : K} (hδ : δ ^ 2 = ↑(NumberField.discr K)) (h : ℕ) {Q : ℝ} (hq : 0 ≤ Q) (N : ℝ)
+  (c : NumberField.RingOfIntegers K → ℂ) :
+  IdealSieve.elementSum δ h Q N c =
+    ↑(Nat.card (NumberField.RingOfIntegers K)ˣ) *
+      ∑ I ∈ IdealSieve.principalRoots K Q,
+        ∑ α ∈ IdealSieve.primitive (I ^ h), ‖IdealSieve.transform (IdealSieve.disc K N) c α‖ ^ 2
+IdealSieve.imaginary_unit_order.{u_2} (K : Type u_2) [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] :
+  Nat.card (NumberField.RingOfIntegers K)ˣ = 2 ∨
+    Nat.card (NumberField.RingOfIntegers K)ˣ = 4 ∨ Nat.card (NumberField.RingOfIntegers K)ˣ = 6
+IdealSieve.element_sieve.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ} (he : 0 < ε) {h : ℕ}
+  (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ (δ : K),
+        δ ^ 2 = ↑(NumberField.discr K) →
+          ∀ {Q N : ℝ},
+            2 ≤ Q →
+              1 ≤ N →
+                ∀ (c : NumberField.RingOfIntegers K → ℂ),
+                  IdealSieve.elementSum δ h Q N c ≤
+                    C * (N + Q ^ (↑h + 1 + ε)) * IdealSieve.energy (IdealSieve.disc K N) c
+IdealSieve.balance.{u_2} (K : Type u_2) [Field K] [NumberField K] :
+  ∃ D,
+    1 ≤ D ∧
+      ∀ (r : NumberField.InfinitePlace K → ℝ),
+        (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+          1 ≤ IdealSieve.content r →
+            ∃ u,
+              ∀ (v : NumberField.InfinitePlace K),
+                v ((algebraMap (NumberField.RingOfIntegers K) K) ↑u) * r v ≤
+                  D * IdealSieve.radius K (IdealSieve.content r)
+IdealSieve.conductor_unit.{u_1} {K : Type u_1} [Field K] [NumberField K] (u : (NumberField.RingOfIntegers K)ˣ)
+  (α : IdealSieve.Freq K) : IdealSieve.conductor (u • α) = IdealSieve.conductor α
+IdealSieve.character_unit.{u_1} {K : Type u_1} [Field K] [NumberField K] (u : (NumberField.RingOfIntegers K)ˣ)
+  (α : IdealSieve.Freq K) (n : NumberField.RingOfIntegers K) :
+  IdealSieve.character (u⁻¹ • α) (u • n) = IdealSieve.character α n
+IdealSieve.rectangle_radical.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B R : ℝ},
+        2 ≤ B →
+          1 ≤ R →
+            ∀ (r : NumberField.InfinitePlace K → ℝ),
+              (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+                1 ≤ IdealSieve.content r →
+                  ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+                    ∑ α ∈ IdealSieve.family K B R, ‖IdealSieve.transform (IdealSieve.rect w r) c α‖ ^ 2 ≤
+                      C * (IdealSieve.content r + B ^ (1 + ε) * R) * IdealSieve.energy (IdealSieve.rect w r) c
+IdealSieve.rectangle_power.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {Q : ℝ},
+        2 ≤ Q →
+          ∀ (r : NumberField.InfinitePlace K → ℝ),
+            (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+              1 ≤ IdealSieve.content r →
+                ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+                  ∑ I ∈ IdealSieve.ideals K Q,
+                      ∑ α ∈ IdealSieve.primitive (I ^ h), ‖IdealSieve.transform (IdealSieve.rect w r) c α‖ ^ 2 ≤
+                    C * (IdealSieve.content r + Q ^ (↑h + 1 + ε)) * IdealSieve.energy (IdealSieve.rect w r) c
+IdealSieve.rectangle_full.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B : ℝ},
+        2 ≤ B →
+          ∀ (r : NumberField.InfinitePlace K → ℝ),
+            (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+              1 ≤ IdealSieve.content r →
+                ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+                  ∑ α ∈ IdealSieve.fullFamily K h B, ‖IdealSieve.transform (IdealSieve.rect w r) c α‖ ^ 2 ≤
+                    C * (IdealSieve.content r + B ^ (1 + 1 / ↑h + ε)) * IdealSieve.energy (IdealSieve.rect w r) c
+IdealSieve.unrestricted_sieve.{u_2} (K : Type u_2) [Field K] [NumberField K] :
+  ∃ C,
+    0 < C ∧
+      ∀ {B N : ℝ},
+        1 ≤ B →
+          1 ≤ N →
+            ∀ (w : IdealSieve.Centre K),
+              ∀ s ⊆ IdealSieve.box w N,
+                ∀ (t : Finset (IdealSieve.Freq K)),
+                  (∀ α ∈ t, IdealSieve.mass (IdealSieve.conductor α) ≤ B) →
+                    ∀ (c : NumberField.RingOfIntegers K → ℂ),
+                      ∑ α ∈ t, ‖IdealSieve.transform s c α‖ ^ 2 ≤ C * (N + B ^ 2) * IdealSieve.energy s c
+IdealSieve.principal_power_count.{u_2} (K : Type u_2) [Field K] [NumberField K] {h : ℕ} (hh : 0 < h) :
+  ∃ c,
+    0 < c ∧
+      ∀ (X : ℝ), 1 ≤ X → c * X ^ (h + 1) ≤ ∑ I ∈ IdealSieve.principalRoots K X, ↑(IdealSieve.primitive (I ^ h)).card
+IdealSieve.power_count_lower.{u_2} (K : Type u_2) [Field K] [NumberField K] {h : ℕ} (hh : 0 < h) :
+  ∃ c, 0 < c ∧ ∀ (X : ℝ), 1 ≤ X → c * X ^ (h + 1) ≤ ↑(IdealSieve.powers K h X).card
+IdealSieve.power_count_upper.{u_2} (K : Type u_2) [Field K] [NumberField K] :
+  ∃ C, 0 < C ∧ ∀ (h : ℕ), 0 < h → ∀ (X : ℝ), 1 ≤ X → ↑(IdealSieve.powers K h X).card ≤ C * X ^ (h + 1)
+IdealSieve.power_lower.{u_2} (K : Type u_2) [Field K] [NumberField K] {h : ℕ} (hh : 0 < h) :
+  ∃ a,
+    0 < a ∧
+      ∀ {Q N : ℝ},
+        1 ≤ Q →
+          1 ≤ N →
+            ∃ c,
+              0 < IdealSieve.energy (IdealSieve.disc K N) c ∧
+                a * (N + Q ^ (h + 1)) * IdealSieve.energy (IdealSieve.disc K N) c ≤
+                  ∑ I ∈ IdealSieve.ideals K Q,
+                    ∑ α ∈ IdealSieve.primitive (I ^ h), ‖IdealSieve.transform (IdealSieve.disc K N) c α‖ ^ 2
+IdealSieve.full_lower.{u_2} (K : Type u_2) [Field K] [NumberField K] {h : ℕ} (hh : 0 < h) :
+  ∃ a,
+    0 < a ∧
+      ∀ {B N : ℝ},
+        1 ≤ B →
+          1 ≤ N →
+            ∃ c,
+              0 < IdealSieve.energy (IdealSieve.disc K N) c ∧
+                a * (N + B ^ (1 + 1 / ↑h)) * IdealSieve.energy (IdealSieve.disc K N) c ≤
+                  ∑ α ∈ IdealSieve.fullFamily K h B, ‖IdealSieve.transform (IdealSieve.disc K N) c α‖ ^ 2
+IdealSieve.element_lower.{u_2} (K : Type u_2) [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] {h : ℕ} (hh : 0 < h) :
+  ∃ a,
+    0 < a ∧
+      ∀ {δ : K},
+        δ ^ 2 = ↑(NumberField.discr K) →
+          ∀ {Q N : ℝ},
+            1 ≤ Q →
+              1 ≤ N →
+                ∃ c,
+                  0 < IdealSieve.energy (IdealSieve.disc K N) c ∧
+                    a * (N + Q ^ (h + 1)) * IdealSieve.energy (IdealSieve.disc K N) c ≤ IdealSieve.elementSum δ h Q N c
+IdealSieve.Standard.trace_test.{u_1} {K : Type u_1} [Field K] [NumberField K] {α : IdealSieve.Standard.Point K} {x : K}
+  (hx : Submodule.Quotient.mk x = α) (b : NumberField.RingOfIntegers K) :
+  b ∈ IdealSieve.Standard.annihilator α ↔
+    ∀ (n : NumberField.RingOfIntegers K), ∃ m, ↑m = (Algebra.trace ℚ K) (x * ↑b * ↑n)
+IdealSieve.Standard.spectrum_finite.{u_2} (K : Type u_2) [Field K] [NumberField K] (B R : ℝ) :
+  (IdealSieve.Standard.spectrum K B R).Finite
+IdealSieve.Standard.window_finite.{u_1} {K : Type u_1} [Field K] [NumberField K] (w : NumberField.InfinitePlace K → ℂ)
+  (N : ℝ) : (IdealSieve.Standard.window w N).Finite
+IdealSieve.Standard.standard_finiteness.{u_2} (K : Type u_2) [Field K] [NumberField K] (h : ℕ) (Q B : ℝ) :
+  (IdealSieve.Standard.roots K Q).Finite ∧
+    (∀ (I : Ideal (NumberField.RingOfIntegers K)), (IdealSieve.Standard.fibre I).Finite) ∧
+      (IdealSieve.Standard.thick K h B).Finite ∧
+        ∀ (w : NumberField.InfinitePlace K → ℂ) (r : NumberField.InfinitePlace K → ℝ),
+          (IdealSieve.Standard.rectangle w r).Finite
+IdealSieve.Standard.wave_project.{u_1} {K : Type u_1} [Field K] [NumberField K] (x : K)
+  (n : NumberField.RingOfIntegers K) : IdealSieve.Standard.wave x n = IdealSieve.character (IdealSieve.project x) n
+IdealSieve.Standard.integralSum_eq.{u_1} {K : Type u_1} [Field K] [NumberField K] {x : K}
+  {α : IdealSieve.Standard.Point K} (hx : Submodule.Quotient.mk x = α) (s : Finset (NumberField.RingOfIntegers K))
+  (c : NumberField.RingOfIntegers K → ℂ) : IdealSieve.Standard.integralSum (↑s) c x = IdealSieve.transform s c α
+IdealSieve.Standard.unit_criterion.{u_1} {K : Type u_1} [Field K] {q a : NumberField.RingOfIntegers K} {h : ℕ}
+  (hh : 0 < h) {r : IdealSieve.Standard.Residues (q ^ h)} (hr : (Ideal.Quotient.mk (Ideal.span {q ^ h})) a = r) :
+  IsUnit r ↔ Ideal.span {a, q} = ⊤
+IdealSieve.Standard.disc_by_embedding.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] (v : NumberField.InfinitePlace K) (N : ℝ) :
+  IdealSieve.Standard.normDisc K N = {x | ‖v.embedding ↑x‖ ^ 2 ≤ N}
+IdealSieve.Standard.elements_eq.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] {δ : K} (hδ : δ ^ 2 = ↑(NumberField.discr K)) (h : ℕ) {Q N : ℝ} (hq : 0 ≤ Q)
+  (hn : 0 ≤ N) (c : NumberField.RingOfIntegers K → ℂ)
+  (ρ : (q : NumberField.RingOfIntegers K) → IdealSieve.Standard.Residues q → NumberField.RingOfIntegers K)
+  (hρ :
+    ∀ (q : NumberField.RingOfIntegers K) (r : IdealSieve.Standard.Residues q),
+      (Ideal.Quotient.mk (Ideal.span {q})) (ρ q r) = r) :
+  IdealSieve.Standard.elements δ h Q N c ρ = IdealSieve.elementSum δ h Q N c
+IdealSieve.Standard.comparison.{u_1} {K : Type u_1} [Field K] [NumberField K] {S : Set (IdealSieve.Standard.Point K)}
+  {W : Set (NumberField.RingOfIntegers K)} {t : Finset (IdealSieve.Freq K)} {s : Finset (NumberField.RingOfIntegers K)}
+  (hS : S = ↑t) (hW : W = ↑s) (c : NumberField.RingOfIntegers K → ℂ) (D : ℝ) :
+  (∀ (ρ : IdealSieve.Standard.Point K → K),
+      (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+        IdealSieve.Standard.sampled S W c ρ ≤ D * IdealSieve.Standard.squareSum W c) ↔
+    ∑ α ∈ t, ‖IdealSieve.transform s c α‖ ^ 2 ≤ D * IdealSieve.energy s c
+IdealSieve.Standard.power_comparison.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  {W : Set (NumberField.RingOfIntegers K)} {s : Finset (NumberField.RingOfIntegers K)} (hW : W = ↑s) (h : ℕ) (Q : ℝ)
+  (c : NumberField.RingOfIntegers K → ℂ) (D : ℝ) :
+  (∀ (ρ : IdealSieve.Standard.Point K → K),
+      (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+        IdealSieve.Standard.iterated h Q W c ρ ≤ D * IdealSieve.Standard.squareSum W c) ↔
+    ∑ I ∈ IdealSieve.ideals K Q, ∑ α ∈ IdealSieve.primitive (I ^ h), ‖IdealSieve.transform s c α‖ ^ 2 ≤
+      D * IdealSieve.energy s c
+IdealSieve.Standard.element_comparison.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] {δ : K} (hδ : δ ^ 2 = ↑(NumberField.discr K)) (h : ℕ) {Q N : ℝ} (hq : 0 ≤ Q)
+  (hn : 0 ≤ N) (c : NumberField.RingOfIntegers K → ℂ) (D : ℝ) :
+  (∀ (ρ : (q : NumberField.RingOfIntegers K) → IdealSieve.Standard.Residues q → NumberField.RingOfIntegers K),
+      (∀ (q : NumberField.RingOfIntegers K) (r : IdealSieve.Standard.Residues q),
+          (Ideal.Quotient.mk (Ideal.span {q})) (ρ q r) = r) →
+        IdealSieve.Standard.elements δ h Q N c ρ ≤
+          D * IdealSieve.Standard.squareSum (IdealSieve.Standard.normDisc K N) c) ↔
+    IdealSieve.elementSum δ h Q N c ≤ D * IdealSieve.energy (IdealSieve.disc K N) c
+IdealSieve.local_statement_iff.{u_2} (K : Type u_2) [Field K] [NumberField K] (ε : ℝ) :
+  (∃ M,
+      ∀ {B R : ℝ},
+        2 ≤ B →
+          1 ≤ R →
+            ∀ (θ : NumberField.InfinitePlace K → ℂ),
+              (IdealSieve.Standard.near θ B R ε).Finite ∧ (IdealSieve.Standard.near θ B R ε).ncard ≤ M) ↔
+    ∃ M,
+      ∀ {B R : ℝ},
+        2 ≤ B →
+          1 ≤ R →
+            ∀ (θ : IdealSieve.Centre K), (IdealSieve.hits θ B R (1 / IdealSieve.radius K (B ^ (1 + ε) * R))).card ≤ M
+IdealSieve.global_statement_iff.{u_2} (K : Type u_2) [Field K] [NumberField K] (ε : ℝ) :
+  (∃ C,
+      0 < C ∧
+        ∀ {B R N : ℝ},
+          2 ≤ B →
+            1 ≤ R →
+              1 ≤ N →
+                ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+                  (ρ : IdealSieve.Standard.Point K → K),
+                  (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                    IdealSieve.Standard.sampled (IdealSieve.Standard.spectrum K B R) (IdealSieve.Standard.window w N) c
+                        ρ ≤
+                      C * (N + B ^ (1 + ε) * R) * IdealSieve.Standard.squareSum (IdealSieve.Standard.window w N) c) ↔
+    ∃ C,
+      0 < C ∧
+        ∀ {B R N : ℝ},
+          2 ≤ B →
+            1 ≤ R →
+              1 ≤ N →
+                ∀ (w : IdealSieve.Centre K) (c : NumberField.RingOfIntegers K → ℂ),
+                  ∑ α ∈ IdealSieve.family K B R, ‖IdealSieve.transform (IdealSieve.box w N) c α‖ ^ 2 ≤
+                    C * (N + B ^ (1 + ε) * R) * IdealSieve.energy (IdealSieve.box w N) c
+IdealSieve.standard_theorem_one.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ} (he : 0 < ε) :
+  (∃ M,
+      ∀ {B R : ℝ},
+        2 ≤ B →
+          1 ≤ R →
+            ∀ (θ : NumberField.InfinitePlace K → ℂ),
+              (IdealSieve.Standard.near θ B R ε).Finite ∧ (IdealSieve.Standard.near θ B R ε).ncard ≤ M) ∧
+    ∃ C,
+      0 < C ∧
+        ∀ {B R N : ℝ},
+          2 ≤ B →
+            1 ≤ R →
+              1 ≤ N →
+                ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+                  (ρ : IdealSieve.Standard.Point K → K),
+                  (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                    IdealSieve.Standard.sampled (IdealSieve.Standard.spectrum K B R) (IdealSieve.Standard.window w N) c
+                        ρ ≤
+                      C * (N + B ^ (1 + ε) * R) * IdealSieve.Standard.squareSum (IdealSieve.Standard.window w N) c
+IdealSieve.standard_power.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {Q N : ℝ},
+        2 ≤ Q →
+          1 ≤ N →
+            ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+              (ρ : IdealSieve.Standard.Point K → K),
+              (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                IdealSieve.Standard.iterated h Q (IdealSieve.Standard.window w N) c ρ ≤
+                  C * (N + Q ^ (↑h + 1 + ε)) * IdealSieve.Standard.squareSum (IdealSieve.Standard.window w N) c
+IdealSieve.standard_full.{u_1} {K : Type u_1} [Field K] [NumberField K] (jr : IdealSieve.NumberFieldJointRadical K)
+  {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B N : ℝ},
+        2 ≤ B →
+          1 ≤ N →
+            ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+              (ρ : IdealSieve.Standard.Point K → K),
+              (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                IdealSieve.Standard.sampled (IdealSieve.Standard.thick K h B) (IdealSieve.Standard.window w N) c ρ ≤
+                  C * (N + B ^ (1 + 1 / ↑h + ε)) * IdealSieve.Standard.squareSum (IdealSieve.Standard.window w N) c
+IdealSieve.standard_elements.{u_1} {K : Type u_1} [Field K] [NumberField K] [Algebra.IsQuadraticExtension ℚ K]
+  [NumberField.IsTotallyComplex K] (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ} (he : 0 < ε) {h : ℕ}
+  (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ (δ : K),
+        δ ^ 2 = ↑(NumberField.discr K) →
+          ∀ {Q N : ℝ},
+            2 ≤ Q →
+              1 ≤ N →
+                ∀ (c : NumberField.RingOfIntegers K → ℂ)
+                  (ρ :
+                    (q : NumberField.RingOfIntegers K) → IdealSieve.Standard.Residues q → NumberField.RingOfIntegers K),
+                  (∀ (q : NumberField.RingOfIntegers K) (r : IdealSieve.Standard.Residues q),
+                      (Ideal.Quotient.mk (Ideal.span {q})) (ρ q r) = r) →
+                    IdealSieve.Standard.elements δ h Q N c ρ ≤
+                      C * (N + Q ^ (↑h + 1 + ε)) * IdealSieve.Standard.squareSum (IdealSieve.Standard.normDisc K N) c
+IdealSieve.standard_rectangle_radical.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ} (he : 0 < ε) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B R : ℝ},
+        2 ≤ B →
+          1 ≤ R →
+            ∀ (r : NumberField.InfinitePlace K → ℝ),
+              (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+                1 ≤ ∏ v, r v ^ v.mult →
+                  ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+                    (ρ : IdealSieve.Standard.Point K → K),
+                    (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                      IdealSieve.Standard.sampled (IdealSieve.Standard.spectrum K B R)
+                          (IdealSieve.Standard.rectangle w r) c ρ ≤
+                        C * (∏ v, r v ^ v.mult + B ^ (1 + ε) * R) *
+                          IdealSieve.Standard.squareSum (IdealSieve.Standard.rectangle w r) c
+IdealSieve.standard_rectangle_power.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {Q : ℝ},
+        2 ≤ Q →
+          ∀ (r : NumberField.InfinitePlace K → ℝ),
+            (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+              1 ≤ ∏ v, r v ^ v.mult →
+                ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+                  (ρ : IdealSieve.Standard.Point K → K),
+                  (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                    IdealSieve.Standard.iterated h Q (IdealSieve.Standard.rectangle w r) c ρ ≤
+                      C * (∏ v, r v ^ v.mult + Q ^ (↑h + 1 + ε)) *
+                        IdealSieve.Standard.squareSum (IdealSieve.Standard.rectangle w r) c
+IdealSieve.standard_rectangle_full.{u_1} {K : Type u_1} [Field K] [NumberField K]
+  (jr : IdealSieve.NumberFieldJointRadical K) {ε : ℝ} (he : 0 < ε) {h : ℕ} (hh : 2 ≤ h) :
+  ∃ C,
+    0 < C ∧
+      ∀ {B : ℝ},
+        2 ≤ B →
+          ∀ (r : NumberField.InfinitePlace K → ℝ),
+            (∀ (v : NumberField.InfinitePlace K), 0 < r v) →
+              1 ≤ ∏ v, r v ^ v.mult →
+                ∀ (w : NumberField.InfinitePlace K → ℂ) (c : NumberField.RingOfIntegers K → ℂ)
+                  (ρ : IdealSieve.Standard.Point K → K),
+                  (∀ (α : IdealSieve.Standard.Point K), Submodule.Quotient.mk (ρ α) = α) →
+                    IdealSieve.Standard.sampled (IdealSieve.Standard.thick K h B) (IdealSieve.Standard.rectangle w r) c
+                        ρ ≤
+                      C * (∏ v, r v ^ v.mult + B ^ (1 + 1 / ↑h + ε)) *
+                        IdealSieve.Standard.squareSum (IdealSieve.Standard.rectangle w r) c
+'IdealSieve.Fr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.multipliers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_multipliers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.den_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.line_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.le_multipliers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.line_den_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.num' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.num_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.line_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.line_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.num_eq_den_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.num_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.den_one_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_num' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio' depends on axioms: [propext]
+'IdealSieve.ratio_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.one_sub_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mul_den_mem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.line_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_mul_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_num_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.one_sub_ratio_num_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_den_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.supportMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.supportMass_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.supportMass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.supportMass_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.shared_factor_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.contact_ratio_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.joint_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.joint_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.deg_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.place_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.places_prod_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol_scaled_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.height_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.vol_height_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_height_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.arch_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_height_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.anchor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.NumberFieldJointRadical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.scale_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.multiply_savings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Budget.of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Budget.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Patch.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.tuple_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ratio_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.patch_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.factorial_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.bounded_den_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.patch_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.codifferent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integer_le_codifferent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_codifferent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.traceLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Freq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.conductor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_conductor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.conductor_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_conductor_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.conductor_dvd_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.conductor_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.conductor_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.exists_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.scaled_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.card_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integralCoords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.coords_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.coords_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integralCoords_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.trace_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integralCoords_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integralCoords_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_codifferent_iff_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_eq_iff_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.CircleQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_eq_iff_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.circleMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.circleMap_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.circleMap_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.circleMap_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.traceEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.traceEquiv_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.coords_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.point_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.point_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.frame_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.frame_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.arch_from_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.arch_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.arch_point_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.traceSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.traceSize_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integer_coord_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.place_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.place_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.place_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.place_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.radius_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.radius_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.radius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.lift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ball_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.scale_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.scale_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.local_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_nat_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.norm_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.norm_phase_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridChar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridChar_ortho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Grid' does not depend on any axioms
+'IdealSieve.wave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridWave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridWave_ortho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.grid_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phasePrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sum_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.increment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sum_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridWeight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sum_gridWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridIncrement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.gridIncrement_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wave_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wave_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.tailSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wave_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.weighted_sum_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.tail_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sum_on_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sampleFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sampleFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sampled_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.locate_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.diff_in_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.bounded_conductor_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.critical_balls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.bounded_integer_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.box_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.phase_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.character_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.character_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.energy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.coord_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.box_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.shift_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.character_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.transform_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residual_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.cell_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.boxFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.boxFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.choose_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sieveFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sieveFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sieve_of_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.budget_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.subfamily_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.radical_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ideals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_ideals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ideal_pow_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.full_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.fullFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_fullFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.full_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.full_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_subset_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.full_subset_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.full_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.quadratic_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.quadratic_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wedge_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.exists_sqrt_discr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sqrt_discr_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wedge_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integral_iff_repr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integral_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.wedge_codifferent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.quadratic_codifferent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.codifferent_eq_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.coe_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mk_representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.unit_mk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.finite_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.reducedResidues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_reducedResidues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_reduced_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.integral_fraction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_project_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_project_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint_ann' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.residuePoint_bijOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sum_reducedResidues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.elementTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.elementTransform_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.element_power_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principalRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_principalRoots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.unique_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.quadratic_vol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.generator_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.imaginary_units_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.generator_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sum_generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.elementSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.element_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.element_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.one_le_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.cell_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.unrestricted_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.log_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.log_cover_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.content' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.rect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_rect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.conductor_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.character_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.energy_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.transform_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.rect_into_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.rectangle_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.rectangle_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.rectangle_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.rectangle_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.killed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_killed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.project_killed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.codifferent_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.killed_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.killed_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.distinct_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mem_sift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sift_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sift_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sift_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.sift_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primitive_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primitive_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.prime_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ideals_count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.one_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ideals_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.telescoping_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.reciprocal_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.multiples_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.loadSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.loadSum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.loadSum_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.many_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.exp_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primitive_power_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_power_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_count_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_count_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.basisSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.basisSize_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.zero_in_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.small_coords_in_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.disc_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principalSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principalSum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.spike' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.spike_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.spike_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.spike_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ones_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ones_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.principal_lower_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.power_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.powers_in_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.full_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.element_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.unit_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.mass_two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.unit_same_mod_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.imaginary_unit_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.ideal_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.no_common_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.den_at_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.unit_at_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.contact_at_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.numerator_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primary_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primary_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.primary_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.finite_place_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.finite_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.finite_height_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.den_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.height_by_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.placeStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.contact_prod_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.marked_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.joint_by_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.absoluteLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.finite_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.absoluteLog_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.log_conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.jr_places_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.jr_of_rational_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.Point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.annihilator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.annihilator_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.trace_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.spectrum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.window_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.near_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.spectrum_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.near_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.window_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.wave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.integralSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.squareSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.sampled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.wave_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.integralSum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.squareSum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.sampled_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.fibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.thick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.iterated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.roots_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.fibre_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.thick_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.rectangle_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.iterated_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.standard_finiteness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.Residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.normDisc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.moduli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.elements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.normDisc_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.moduli_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.residues_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.elements_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.unit_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.disc_by_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.power_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.Standard.element_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.local_statement_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.global_statement_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_elements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_rectangle_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_rectangle_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IdealSieve.standard_rectangle_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Check.lean (466 dependency lists, 464 using all three standard principles)
+--- Kernel.lean ---
+Kernel replay OK for 53 modules, 685 distinct declarations and 575 theorem entries. Exact repeats = 1.
+All replayed declarations together use [propext, Classical.choice, Quot.sound].

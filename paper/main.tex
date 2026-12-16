@@ -1,0 +1,649 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks,pdfauthor={GPT-6.3 Astra and Gemini 4 Neon},
+ pdftitle={A large sieve for ideals of small radical over number fields}]{hyperref}
+\raggedbottom
+\setlength{\emergencystretch}{1.3em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\DD}{\mathfrak D}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\pp}{\mathfrak p}
+\newcommand{\qq}{\mathfrak q}
+\newcommand{\cc}{\mathfrak c}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\arch}[1]{\left\|#1\right\|_\infty}
+\newcommand{\hy}[1]{\hyperref[hyp:jr]{\textup{(JR$_{#1}$)}}}
+\begin{document}
+\begin{center}
+ {\LARGE\bfseries A large sieve for ideals of small radical\\[3pt]
+ over number fields\par}
+ \medskip
+ GPT-6.3 Astra and Gemini 4 Neon\\[3pt]
+ December 2026\\[4pt]
+ {\small\itshape AI collaboration preprint. This work has not been peer reviewed.}
+\end{center}
+\begin{abstract}
+Assume the rational-point case of Vojta's conjecture with counting
+truncated at one on products of three-pointed lines over a fixed number
+field $K$. For additive characters with conductor norm at most $B$ and
+conductor radical of norm at most $R$, we prove a large sieve bound
+$\ll_{K,\eps} N+B^{1+\eps}R$ on translated archimedean boxes of volume
+comparable to $N$. In particular, conductors $\qq^h$ with $\NN\qq\le Q$
+give $N+Q^{h+1+\eps}$. We treat all ideal classes. The main step fixes
+one nonzero point $y$ of a cluster and sends each remaining point $x$
+to $x/(x-y)$. The primes contributed by $y$ enter a joint radical just
+once, while the ideal of denominators of each image cancels against
+its height. We also give the comparison with element power moduli in
+imaginary quadratic fields.
+\end{abstract}
+
+\section{Statements}
+
+Let $K$ be a number field of degree $d$, with ring of integers $\OO$,
+trace $\Tr$ to $\Q$ and absolute ideal norm $\NN$. All ideals used as
+moduli are nonzero integral ideals, including the unit ideal. Write
+\[
+ \rad\bb=\prod_{\pp\mid\bb}\pp,\qquad
+ \DD^{-1}=\{x\in K: \Tr(x\OO)\subseteq\Z\},\qquad
+ e(t)=\exp(2\pi i t).
+\]
+An element $\alpha$ of $\mathcal X=K/\DD^{-1}$ gives an additive
+character $n\mapsto e(\Tr(\alpha n))$ of $\OO$, evaluated with any lift.
+Its conductor is $\bb_\alpha=\{b\in\OO:b\alpha=0\text{ in }\mathcal X\}$.
+Put
+\[
+ \FF(B,R)=\{\alpha\in\mathcal X:
+       \NN\bb_\alpha\le B,\ \NN\rad\bb_\alpha\le R\}.
+\]
+For a place $v\mid\infty$ use the ordinary absolute value or complex modulus
+and put $n_v=1$ or $2$, respectively. Take one embedding for each complex
+conjugate pair. Thus $K_\infty=\prod_{v\mid\infty}K_v$ has real dimension
+$\sum_v n_v=d$. Write $\arch{x}=\max_{v\mid\infty}|x_v|$.
+For $w\in K_\infty$, $N\ge1$ and arbitrary complex coefficients let
+\[
+ \mathcal B=\{n\in\OO:\arch{n-w}\le N^{1/d}\},\quad
+ F(\alpha)=\sum_{n\in\mathcal B}a_n e(\Tr(\alpha n)),\quad
+ E=\sum_{n\in\mathcal B}|a_n|^2.
+\]
+The volume parameter $N$ and the centre $w$ are independent.
+
+The Diophantine hypothesis $(\mathrm V_K)$ is
+\cite[Conjecture~2.3]{Vojta} for $K$-points of $(\PP^1_K)^m$, $m\ge1$,
+with the coordinate divisors at $0,1,\infty$, the Segre line bundle
+and only the archimedean places excluded. Section~\ref{sec:jr} gives
+the precise affine consequence \hy{K} used throughout.
+
+\begin{theorem}\label{th:main}
+Assume \hy{K}. Fix $\eps>0$. For real $B\ge2$, $R\ge1$, put
+$\delta=B^{1+\eps}R$.
+\begin{enumerate}
+\item[(i)] For each $\theta\in K_\infty$, the number of classes in
+$\FF(B,R)$ admitting a lift $\tilde\alpha\in K$ with
+$\arch{\tilde\alpha-\theta}\le\delta^{-1/d}$ is $O_{K,\eps}(1)$.
+\item[(ii)] Uniformly in $N,w$ and the coefficients,
+\begin{equation}\label{eq:sieve}
+ \sum_{\alpha\in\FF(B,R)}|F(\alpha)|^2
+ \ll_{K,\eps}(N+B^{1+\eps}R)E .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Call $\bb$ \emph{$h$-full} if every prime ideal dividing it occurs
+with exponent at least $h$.
+\begin{corollary}\label{cor:power}
+Under \hy{K}, for fixed integral $h\ge2$ and $\eps>0$,
+\begin{align}
+ \sum_{\NN\qq\le Q}\ \sum_{\bb_\alpha=\qq^h}|F(\alpha)|^2
+   &\ll_{K,h,\eps}(N+Q^{h+1+\eps})E\qquad (Q\ge2),\label{eq:power}\\
+ \sum_{\substack{\NN\bb_\alpha\le B\\\bb_\alpha\ h\text{-full}}}|F(\alpha)|^2
+   &\ll_{K,h,\eps}(N+B^{1+1/h+\eps})E\qquad (B\ge2).\label{eq:full}
+\end{align}
+The exponents in both bounds are sharp up to $\eps$.
+\end{corollary}
+
+For an imaginary quadratic $K$ of discriminant $\Delta_K$ put
+$\delta_K=\sqrt{\Delta_K}$ and $\widetilde e_K(z)=e(\Tr(z/\delta_K))$.
+\begin{corollary}\label{cor:element}
+Assume \hy{K} for a fixed imaginary quadratic field. For $h,Q,\eps$
+as in Corollary~\ref{cor:power} and $N\ge1$,
+\begin{equation}\label{eq:element}
+ \sum_{\substack{0\ne c\in\OO\\ |c|^2\le Q}}
+ \ \sum_{\substack{r\bmod c^h\\ (r,c)=\OO}}
+ \left|\sum_{\substack{n\in\OO\\ |n|^2\le N}}
+       a_n\widetilde e_K(nr/c^h)\right|^2
+ \ll_{K,h,\eps}(N+Q^{h+1+\eps})\sum_{|n|^2\le N}|a_n|^2 .
+\end{equation}
+Here $(r,c)$ denotes the ideal generated by $r$ and $c$. There is no
+class number restriction. Here too the exponents are sharp up to $\eps$.
+\end{corollary}
+
+\begin{corollary}\label{cor:units}
+The bounds \eqref{eq:sieve}--\eqref{eq:full} hold also with
+$\mathcal B$ defined by $|n_v-w_v|\le N_v$ at all infinite places, for
+$N_v>0$ and $N=\prod_{v\mid\infty}N_v^{n_v}\ge1$.
+\end{corollary}
+
+\subsection*{Relation to earlier work}
+Theorem~\ref{th:main} extends the rational small-radical large sieve
+\cite[Theorem~1]{RLS}. When $K=\Q$ the conductor is the reduced
+denominator and a translated box is an interval. The argument here also
+gives a different proof of that estimate. We compare two members of a cluster
+directly in the original field. This lets us keep the denominators as ideals at
+every step.
+
+Huxley's work \cite{Huxley} provides the classical number field context.
+For the unrestricted imaginary quadratic element version see
+\cite[(1.2)]{GZ}. We derive the corresponding $N+B^2$ bound for our
+conventions in Section~\ref{sec:sample}. With restricted conductors,
+the gain from \eqref{eq:sieve} becomes substantial when the radical is
+small. In Section~\ref{sec:applications} we compare \eqref{eq:element}
+with the unconditional bounds of Baier and Bansal \cite{BB1,BB2}
+and Gao and Zhao \cite{GZ}. Our implied constants may depend on $K$
+and we make no claim of effectivity.
+
+\section{The affine Diophantine input}\label{sec:jr}
+
+For $x\in K$ write $D_x=\{b\in\OO:bx\in\OO\}$ and $A_x=xD_x$.
+For $x\ne0$ these are relatively prime integral ideals with
+\[
+ A_x=D_{1/x},\qquad \NN A_x=\nu(x)\NN D_x,\qquad
+ \nu(x)=|\operatorname{Norm}_{K/\Q}x|
+       =\prod_{v\mid\infty}|x|_v^{n_v}.
+\]
+Indeed, $\ord_\pp D_x=\max(0,-\ord_\pp x)$ and
+$\ord_\pp A_x=\max(0,\ord_\pp x)$, by localization. Also $D_{1-x}=D_x$.
+In the notation $D_x,A_x$ the denominator refers to $\OO$.
+For character conductors we use $\DD^{-1}$.
+
+At a finite place $v=\pp$ over $p$ of ramification index $e_v$ and
+residue degree $f_v$, take $|x|_v=p^{-\ord_\pp(x)/e_v}$ and
+$n_v=e_v f_v$. Thus $|x|_v^{n_v}=(\NN\pp)^{-\ord_\pp x}$.
+Use the field-relative multiplicative height
+\begin{equation}\label{eq:height}
+ H_K(x:y)=\prod_v\max(|x|_v,|y|_v)^{n_v},\qquad
+ H_K(z)=H_K(z:1)=\NN D_z\prod_{v\mid\infty}\max(1,|z|_v)^{n_v}.
+\end{equation}
+The product formula gives independence of the homogeneous representative.
+The absolute logarithmic Weil height is $d^{-1}\log H_K$.
+
+Given $\mathbf z=(z_1,\ldots,z_m)$ with $z_i\in K\setminus\{0,1\}$,
+define its joint radical by
+\[
+ \RR(\mathbf z)=\rad\left(\prod_{i=1}^m A_{z_i}D_{z_i}A_{1-z_i}\right).
+\]
+A prime occurs once precisely when some coordinate reduces to $0,1$
+or $\infty$ in $\PP^1$ at that prime. Equivalently at least one of
+$z_i,1-z_i$ fails to be a local unit for some $i$.
+
+\medskip
+\noindent\textbf{Affine hypothesis.}
+For every positive integer $m$ and every $\tau>0$ there exist
+$0\ne P\in K[X_1,\ldots,X_m]$ and $C>0$ such that for all such
+$\mathbf z$ with $P(\mathbf z)\ne0$,
+\begin{equation}\label{hyp:jr}\tag{JR$_K$}
+ \prod_{i=1}^m H_K(z_i)
+ \le C\,\NN\RR(\mathbf z)\prod_{i=1}^m H_K(z_i)^\tau .
+\end{equation}
+No distinctness is imposed on the coordinates. The same $P,C$ work
+for every tuple in the indicated open set.
+
+\begin{proposition}\label{prop:vojta}
+The conjecture $(\mathrm V_K)$ implies \hy{K}.
+\end{proposition}
+\begin{proof}
+On $X=(\PP^1_K)^m$ with projections $\pi_i$ take
+\[
+ D=\sum_i\pi_i^*([0]+[1]+[\infty]),\qquad
+ \mathcal L=\OO_X(1,\ldots,1).
+\]
+The variety is smooth and projective, $D$ is a reduced normal crossings
+divisor and $\mathcal L$ is very ample. Since the canonical bundle has
+multidegree $(-2,\ldots,-2)$, its twist by $D$ is $\mathcal L$.
+Use the product model over $\OO$. The three sections on each factor
+remain disjoint at every finite place. A section given by $\mathbf z$
+meets $D$ at $\pp$ exactly under the condition defining $\RR$.
+Counting the total intersection multiplicity truncated at one therefore
+gives $\log\NN\RR(\mathbf z)$, even when several factors meet their
+marked sections simultaneously.
+
+Apply \cite[Conjecture~2.3, (2.3.1)]{Vojta} with degree bound $1$,
+$S=S_\infty$, big line bundle $\mathcal L$ and error parameter $\tau$.
+The relative discriminant term vanishes for $K$-points. In the relative
+conventions of \cite[\S1]{Vojta}, the Segre height is
+$\sum_i\log H_K(z_i)+O(1)$, by taking the maximum of the Segre
+coordinates at each place. With absolute logarithmic heights both the
+height and the count would be divided by $d$. We obtain
+\[
+ (1-\tau)\sum_i\log H_K(z_i)\le
+      \log\NN\RR(\mathbf z)+O_{K,m,\tau}(1)
+\]
+off a proper closed subset. Its intersection with the dense affine chart
+lies in the zero locus of a nonzero polynomial over $K$ (take a product
+of conjugates if necessary). Exponentiating proves the assertion.
+\end{proof}
+
+\section{Characters and bounded representatives}\label{sec:characters}
+
+Fix an integral basis $\omega_1,\ldots,\omega_d$ and its trace-dual basis
+$\omega_1^*,\ldots,\omega_d^*$ of $K$ over $\Q$. The trace pairing is
+nondegenerate by separability. The coordinates
+$\xi_j(u)=\Tr(u\omega_j)$ give
+\begin{equation}\label{eq:coords}
+ u=\sum_j\xi_j(u)\omega_j^*,\qquad
+ \DD^{-1}=\sum_j\Z\omega_j^*,\qquad
+ \mathcal X\xrightarrow{\ \sim\ }(\Q/\Z)^d,\quad
+ \alpha\longmapsto (\xi_j(\tilde\alpha)\bmod1)_j .
+\end{equation}
+In particular every finite-order additive character arises this way.
+The action of $\OO$ on $\mathcal X$ is well defined since
+$\OO\DD^{-1}\subseteq\DD^{-1}$. Clearing the denominators of the
+$\xi_j$ shows $\bb_\alpha\ne0$, and $\bb_\alpha=\OO$ holds precisely
+for the zero class.
+
+\begin{lemma}\label{lem:count}
+The number of classes of conductor exactly $\bb$ is
+\[
+ \varphi_K(\bb)=\NN\bb\prod_{\pp\mid\bb}(1-1/\NN\pp).
+\]
+For bounded $B$ there are only boundedly many classes with
+$\NN\bb_\alpha\le B$, with a bound depending on $K,B$.
+\end{lemma}
+\begin{proof}
+The classes annihilated by $\bb$ form
+$\bb^{-1}\DD^{-1}/\DD^{-1}$, of order $\NN\bb$ by multiplicativity
+of the norm after clearing a common denominator. They have conductor
+dividing $\bb$. Excluding, for each $\pp\mid\bb$, the classes annihilated
+by $\bb/\pp$ gives the formula by inclusion-exclusion, since intersections
+correspond to dividing by the product of the selected distinct primes.
+An ideal of index $j$ contains $j\OO$ and so is one of finitely many
+preimages from $\OO/j\OO$.
+\end{proof}
+
+Choose once and for all a positive integer $\eta$ such that
+$\eta\DD^{-1}\subseteq\OO$, for example a common denominator of the
+$\omega_j^*$ in the integral basis. For every lift $\tilde\alpha$ and
+$c\in\OO$, the element $x=\eta\tilde\alpha-c$ satisfies
+\begin{equation}\label{eq:clear}
+ \bb_\alpha\subseteq D_x,\qquad
+ \NN D_x\le\NN\bb_\alpha,\qquad
+ \NN\rad D_x\le\NN\rad\bb_\alpha .
+\end{equation}
+Indeed each $b\in\bb_\alpha$ has $b\eta\tilde\alpha\in\OO$.
+The containment gives divisibility in the order $D_x\mid\bb_\alpha$.
+
+Suppose a nonempty family has lifts in a ball of radius $1/T$ with
+$T\ge1$. Choose $c\in\OO$ to bring $\eta$ times one lift into the
+bounded fundamental parallelepiped of the integral basis in $K_\infty$.
+Use this same $c$ for all lifts. The resulting elements are distinct and
+for a fixed $L=L_K\ge1$ satisfy
+\begin{equation}\label{eq:close}
+ \arch{x}\le L,\qquad \arch{x-y}\le L/T
+ \quad\text{for every pair}.
+\end{equation}
+In fact the second bound holds with $2\eta$, which also bounds the
+increase in the first bound above the radius of the parallelepiped.
+This step works for every centre in $K_\infty$. In particular we need
+no short generator of a conductor ideal.
+
+\section{Counting a cluster}\label{sec:cluster}
+
+\begin{lemma}\label{lem:pair}
+Let $T^d=B^{1+\eps}R$. Let $x,y$ be distinct nonzero elements satisfying
+\eqref{eq:close} and suppose both denominator ideals have norm at most
+$B$ and radical of norm at most $R$. Put $z=x/(x-y)$. Then
+\begin{align}
+ A_xD_y&\subseteq A_z,\qquad
+ A_yD_x\subseteq A_{1-z},\label{eq:inclusions}\\
+ \NN D_z\,\NN A_x\,\NN\rad D_x&\le L^d B^{-\eps}H_K(z),\label{eq:saving}\\
+ H_K(z)&\le L^d B^2,\qquad
+ \NN A_y\,\NN D_y\le L^d B^2.\label{eq:upper}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The ideal $(x-y)D_xD_y$ is integral and multiplication by $z$ sends it
+into $\OO$. Thus
+\begin{equation}\label{eq:contain}
+ (x-y)D_xD_y\subseteq D_z=D_{1-z}.
+\end{equation}
+Multiplying by $z$ and by $1-z=-y/(x-y)$ gives \eqref{eq:inclusions}.
+For the saving, \eqref{eq:height} gives
+\[
+ H_K(z)\ge\NN D_z\,\frac{\nu(x)}{\nu(x-y)}
+       =\frac{\NN D_z\,\NN A_x}{\NN D_x\,\nu(x-y)}.
+\]
+Now $\nu(x-y)\le L^d/T^d$ and
+$\NN D_x\,\NN\rad D_x\le BR$. In the opposite direction,
+\eqref{eq:contain} implies $\NN D_z\le\nu(x-y)\NN D_x\,\NN D_y$.
+Substitution in \eqref{eq:height} gives
+\[
+ H_K(z)\le \NN D_x\,\NN D_y
+      \prod_{v\mid\infty}\max(|x|_v,|x-y|_v)^{n_v}\le B^2L^d.
+\]
+Finally $\NN A_y\,\NN D_y=\nu(y)(\NN D_y)^2\le L^d B^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(i)}]
+Take $T=\delta^{1/d}$ and apply \eqref{eq:clear}--\eqref{eq:close}.
+Discard a possible zero. If no points remain we are done.
+Fix one remaining point $y$ and let $Z$ consist of
+$z=x/(x-y)$ for all other points $x$.
+These values avoid $0,1$ and are distinct since $x=yz/(z-1)$.
+
+For any tuple in $Z^m$ with corresponding $x_1,\ldots,x_m$ we claim
+\begin{equation}\label{eq:rad}
+ \RR(\mathbf z)\ \bigm|\ A_y D_y
+       \prod_{i=1}^m\left(D_{z_i}A_{x_i}\rad D_{x_i}\right).
+\end{equation}
+A prime dividing $A_{z_i}$ divides $A_{x_i}D_y$, by
+\eqref{eq:inclusions}. A prime dividing $A_{1-z_i}$ divides
+$A_yD_{x_i}$, and one dividing $D_{z_i}$ is already present.
+These alternatives exhaust the support. The left side is squarefree,
+so the factor $A_yD_y$ suffices for the entire tuple.
+By \eqref{eq:saving} and \eqref{eq:upper},
+\[
+ \NN\RR(\mathbf z)\le L^d B^2
+               (L^d B^{-\eps})^m\prod_i H_K(z_i).
+\]
+
+Choose $\tau=\eps/4$ and any fixed integer $m>4/\eps$.
+If the polynomial in \hy{K} is nonzero at a tuple in $Z^m$, then
+cancelling the height product in that inequality gives
+\begin{equation}\label{eq:contradict}
+ 1\le C (L^d)^{1+m+m\tau} B^{2-m(\eps-2\tau)}.
+\end{equation}
+The exponent is negative. Thus for all sufficiently large $B$ the
+entire Cartesian power $Z^m$ lies in the zero set of $P$. This forces
+$|Z|\le\deg_{\rm tot}P$. Indeed, if $|Z|$ exceeded the total degree,
+fixing all but the last variable at grid points would give a univariate
+polynomial with more roots than its degree. All its coefficients would
+vanish on $Z^{m-1}$, and induction would give $P=0$.
+
+We add back at most two points. For the bounded range of $B$ use
+Lemma~\ref{lem:count}. No dependence on $\theta$ or $R$ enters the
+bound. In particular $R=1$ retains just the zero class, and whenever
+$R>B$ one can reduce $R$ to $B$ without changing the family and with
+an increase in the permitted radius.
+\end{proof}
+
+\subsection*{Scope of the argument}
+For one prescribed $\eps$, the proof uses the affine hypothesis in just
+one dimension $m$. More generally \eqref{eq:contradict} works for any
+$m>2/\eps$ and $0<\tau<(\eps-2/m)/2$. Increasing the number of coordinates
+allows the same cost for $y$ to be shared across more factors. The
+exceptional polynomial may have arbitrarily large degree for these
+fixed parameters.
+
+There is also a direct variant for families where the two ideal norms
+are correlated. Let $\mathcal S\subset\mathcal X$ be a nonempty finite
+set and put
+\[
+ B=\max\bigl(2,\max_{\alpha\in\mathcal S}\NN\bb_\alpha\bigr),\qquad
+ A=\max_{\alpha\in\mathcal S}\bigl(\NN\bb_\alpha\,\NN\rad\bb_\alpha\bigr).
+\]
+The same cluster bound holds at radius $(B^\eps A)^{-1/d}$.
+Indeed the only use of $R$ in Lemma~\ref{lem:pair} was the bound on
+$\NN D_x\,\NN\rad D_x$, now at most $A$. The ratio $A/T^d$ is still
+$B^{-\eps}$. The sampling argument below consequently gives
+$\sum_{\alpha\in\mathcal S}|F(\alpha)|^2\ll_{K,\eps}(N+B^\eps A)E$.
+
+\section{Sampling on a translated box}\label{sec:sample}
+
+We give a finite summation argument to keep the coefficient of $N$
+independent of the conductor parameters. We use the half-open grid of
+side $1/L_0$ on $(\R/\Z)^d$, always representing coordinates in $[0,1)$.
+
+\begin{lemma}\label{lem:sample}
+Let $L_0$ be a positive integer, $I=\{0,\ldots,L_0-1\}^d$, and
+$G(t)=\sum_{a\in I}c_a e(a\cdot t)$. If at most $M$ members of a finite
+list of points $t_i$ lie in each grid cell, then
+\[
+ \sum_i |G(t_i)|^2\le (1+2\pi)^{2d} M L_0^d\sum_{a\in I}|c_a|^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $t=b/L_0+s$, with $b\in I$ and all $0\le s_j<1/L_0$.
+For $0\le u<L_0$ integral,
+\[
+ e(us_j)=\sum_{k=0}^u q_k(s_j),\qquad
+ q_0(s_j)=1,\qquad q_k(s_j)=e(ks_j)-e((k-1)s_j)\quad(k\ge1).
+\]
+Thus $|q_k(s_j)|\le w_k$, where $w_0=1$ and $w_k=2\pi/L_0$
+for $k\ge1$, by the arc length bound.
+For $\ell\in I$ write $W_\ell=\prod_j w_{\ell_j}$ and
+$W=\sum_{\ell\in I}W_\ell\le(1+2\pi)^d$. With coordinatewise order put
+\[
+ G_\ell(b)=\sum_{a\in I,\ a\ge\ell}c_a e(a\cdot b/L_0).
+\]
+Multiplying the telescoping sums and interchanging finite sums yields
+\[
+ G(t)=\sum_{\ell\in I}\left(\prod_j q_{\ell_j}(s_j)\right)G_\ell(b),
+ \qquad |G(t)|^2\le W\sum_{\ell\in I}W_\ell|G_\ell(b)|^2
+\]
+by Cauchy--Schwarz. For each $\ell$,
+\[
+ \sum_{b\in I}|G_\ell(b)|^2=L_0^d\sum_{a\in I,\ a\ge\ell}|c_a|^2.
+\]
+Indeed the sum of $e((a-a')\cdot b/L_0)$ over $b$ factors into geometric
+sums and vanishes unless $a=a'$. Using the multiplicity bound in each
+cell and summing the last two estimates proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(ii)}]
+Extend the trace coordinates \eqref{eq:coords} to $K_\infty$ by real
+linearity. The trace is a sum over all embeddings, with the two
+contributions at a complex place conjugate. Consequently
+\[
+ \max_j|\xi_j(u)|\le d\max_j\arch{\omega_j}\arch{u},\qquad
+ \arch{u}\le d\max_j\arch{\omega_j^*}\max_j|\xi_j(u)|.
+\]
+The inequalities also compare the quotient distances after minimizing
+over $\DD^{-1}$ and $\Z^d$ respectively. In particular, choose the lift of
+each character with all coordinates in $[0,1)$. If its coordinates and
+those of a second character belong to the same grid cell, their lifts
+differ by at most $C_K/L_0$ in the sup norm.
+
+The integral coordinates of $n$ are $\Tr(n\omega_j^*)$. Any two points
+of $\mathcal B$ differ in each integral coordinate by at most
+$2d\max_j\arch{\omega_j^*}N^{1/d}$. Thus $\mathcal B$ is finite. If it
+is empty the conclusion holds. Otherwise subtract the minimum of each
+coordinate over the box. This translates all frequencies by one integral
+vector, multiplying the sum by a phase. Choose
+\[
+ L_0=\left\lceil C'_K\max(N^{1/d},\delta^{1/d})\right\rceil
+\]
+with $C'_K$ larger than both coordinate constants and $1$.
+The shifted frequency vectors lie in $I$ and are distinct. Moreover,
+all lifts in a given occupied cell lie in the ball of radius
+$\delta^{-1/d}$ about any one of them. Part (i) gives
+$M\ll_{K,\eps}1$. Since $\Tr(\tilde\alpha n)$ is the dot product of
+the character coordinates and the integral coordinates, the result now
+follows from Lemma~\ref{lem:sample}, extending the coefficients by zero
+and using $L_0^d\ll_K N+\delta$.
+\end{proof}
+
+\subsection*{The unrestricted bound}
+For distinct classes with $\NN\bb_\alpha,\NN\bb_\beta\le B$, let
+$u=\eta(\tilde\alpha-\tilde\beta)$ with any lifts. Then $u\ne0$ and
+$u\bb_\alpha\bb_\beta$ is a nonzero integral ideal by \eqref{eq:clear}.
+Consequently
+\[
+ 1\le \nu(u)\NN\bb_\alpha\,\NN\bb_\beta
+   \le \eta^d\arch{\tilde\alpha-\tilde\beta}^d B^2 .
+\]
+Taking $L_0$ a sufficiently large fixed multiple of
+$\max(N^{1/d},B^{2/d})$, rounded up, gives at most one point per cell.
+The preceding argument proves the unconditional bound
+$\ll_K(N+B^2)E$ over all conductors of norm at most $B$.
+
+\section{Powers, element moduli and units}\label{sec:applications}
+
+\begin{proof}[Proof of the upper bounds in Corollary~\ref{cor:power}]
+Distinct ideals have distinct $h$th powers by unique factorization
+of ideals. For $\NN\qq\le Q$ the conductor $\qq^h$ has norm at most
+$Q^h$ and radical of norm at most $Q$. Use Theorem~\ref{th:main}
+with $B=Q^h$, $R=Q$ and exponent $\eps/h$. If $\bb$ is $h$-full,
+$(\rad\bb)^h\mid\bb$, so that $R=B^{1/h}$ suffices in
+\eqref{eq:sieve}. In each case all summands are nonnegative.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:element}]
+Take an integral basis $1,\omega$ with $\omega-\bar\omega=\delta_K$.
+Indeed $1$ is primitive in the free abelian group $\OO$, since a rational
+algebraic integer is an integer. It extends to a basis, whose discriminant
+is $(\omega-\bar\omega)^2$. Change the sign of $\omega$ if necessary.
+For $a,b\in\Q$ the traces of $(a+b\omega)/\delta_K$ and its product with
+$\omega$ are $b$ and $a+b\Tr(\omega)$. It follows that
+$\DD^{-1}=\delta_K^{-1}\OO$.
+
+For fixed $c\ne0$, the map
+\[
+ r\bmod c^h\ \longmapsto\ r/(\delta_K c^h)\pmod{\DD^{-1}}
+\]
+is a bijection onto the classes killed by $(c)^h$.
+The conductor condition on $b\in\OO$ is $br\in(c^h)$.
+Thus the conductor is exactly $(c)^h$ if and only if $(r,c)=\OO$,
+as is seen at each prime of $(c)$. The statement includes unit $c$.
+Every principal root ideal has exactly $|\OO^\times|$ generators.
+The units have modulus one and occur in pairs $u,-u$. They reduce to
+at most three nonzero classes in $\OO/2\OO$. If $u,v$ are units in
+the same class, then $u+v,u-v\in2\OO$. Each nonzero element of $2\OO$
+has modulus at least two. Since $|u+v|^2+|u-v|^2=4$, we have $u=\pm v$.
+Thus $|\OO^\times|\in\{2,4,6\}$. It follows that the left side of
+\eqref{eq:element} is exactly $|\OO^\times|$ times the part of
+\eqref{eq:power} with principal root ideal and $w=0$. A nonprincipal
+root whose $h$th power happens to be principal does not occur in this
+subsum. Finally $\nu(n)=|n|^2$ and $d=2$, so the boxes agree.
+\end{proof}
+
+\subsection*{Comparison at the critical scale}
+For $K=\Q(i)$ take $\delta_K=2i$. Then
+$\widetilde e_K(z)=e(\operatorname{Im} z)$, and replacing $r$ by $ir$
+permutes the reduced residues and gives $e(\operatorname{Re}z)$.
+For general imaginary quadratic $K$ our character agrees with the
+explicit exponential $\exp(2\pi i(z-\bar z)/\sqrt{\Delta_K})$
+in \cite[p.~2]{GZ}. In all cases $Q$ bounds the norm of the root $c$.
+
+Suppressing $(QN)^\eps E$, Baier and Bansal
+\cite[Theorem~2]{BB1} for $\Z[i]$ and Gao and Zhao
+\cite[Theorem~1.1]{GZ} for every imaginary quadratic field give
+\[
+ Q^{h+1}+NQ^{1-1/\kappa}+N^{1-1/\kappa}Q^{1+h/\kappa},
+ \qquad \kappa=2^{h-1}.
+\]
+For $h=2$ this is $Q^3+\sqrt Q\,N+Q^2\sqrt N$, also
+\cite[Theorem~1]{BB1}. The improvement
+$Q^3+Q^2\sqrt N+N$ appears for the Gaussian integers in
+\cite[Theorem~3, (15)]{BB2} and for imaginary quadratic fields of class
+number one in \cite[Theorem~1.4]{GZ}. At $N=Q^3$ the term
+$Q^2\sqrt N$ is $Q^{7/2}$. Under \hy{K}, Corollary~\ref{cor:element}
+gives $O_{K,\eps}(Q^{3+\eps}E)$ at this scale for every fixed imaginary
+quadratic field. In particular the estimate has no factor $N^\eps$ on
+the volume term.
+
+\begin{proof}[Proof of Corollary~\ref{cor:units}]
+The vector $(d^{-1}\log N-\log N_v)_v$ lies in the hyperplane
+$\sum_v n_v t_v=0$. By Dirichlet's unit theorem the vectors
+$(\log|u|_v)_v$ for $u\in\OO^\times$ form a full lattice there.
+A bounded fundamental domain gives a unit with
+$|u|_v N_v\le C_K N^{1/d}$ at every place, with $C_K\ge1$.
+Send $n$ to $un$, the centre to $uw$ and $\alpha$ to $u^{-1}\alpha$.
+The last map permutes each conductor family and the phases are unchanged.
+Extend the transported coefficients by zero in the balanced box with
+volume parameter $C_K^d N$. Their energy is unchanged, proving the claim.
+\end{proof}
+
+\section{Lower bounds}\label{sec:lower}
+
+We establish sharpness in Corollaries~\ref{cor:power} and~\ref{cor:element}. We give details to
+distinguish the number of characters for one modulus from their total
+over an ideal family. No Diophantine hypothesis is used here.
+
+\begin{lemma}\label{lem:ideal}
+For $X\ge1$ the number of ideals of norm at most $X$ is $O_K(X)$.
+For all sufficiently large $X$ at least $c_K X$ ideals have norm in
+$[4^{-d}X,X]$, where $c_K>0$.
+\end{lemma}
+\begin{proof}
+For an ideal $\qq$ of norm $j\le X$, consider the integral basis
+coordinates from $0$ to $\lfloor j^{1/d}\rfloor$ independently.
+There are more than $j$ points. Two agree modulo $\qq$, giving a
+nonzero difference $b\in\qq$ with $\arch{b}\ll_K j^{1/d}$.
+Hence $(b)=\qq\cc$ for an integral ideal $\cc$ of bounded norm.
+There are $O_K(1)$ possibilities for $\cc$ by the index observation in
+Lemma~\ref{lem:count} and $O_K(X)$ for $b$ by the coordinate bounds.
+The pair determines $\qq$.
+
+For the lower estimate set $Y=X^{1/d}$. A ball of radius $Y/4$ about
+the diagonal point $Y/2$ contains $\gg_K Y^d$ integers of $K$.
+Indeed in the real coordinates of the integral basis it contains
+an axis-parallel cube of side $cY$ for a fixed $c>0$, by the triangle
+inequality. All archimedean absolute values lie between $Y/4$ and
+$3Y/4$. Two of these integers generating the same ideal differ by a
+unit of sup norm at most $3$. There are only boundedly many such units,
+since $\OO$ is a lattice. This proves the assertion.
+\end{proof}
+
+In fact the ideals constructed for the lower bound are principal.
+To count primitive characters on this subfamily, put
+$f(\qq)=\sum_{\pp\mid\qq}1/\NN\pp$. By the upper bound in
+Lemma~\ref{lem:ideal},
+\begin{align*}
+ \sum_{\NN\qq\le Q} f(\qq)
+ &=\sum_{\NN\pp\le Q}\frac{1}{\NN\pp}
+       \#\{\cc:\NN\cc\le Q/\NN\pp\}\\
+ &\ll_K Q\sum_{\pp}\frac{1}{(\NN\pp)^2}\ll_K Q .
+\end{align*}
+The last series converges because the ideals in
+$[2^j,2^{j+1})$ contribute $O_K(2^{-j})$. Choose a fixed $A_K$ large
+enough that at most $c_K Q/2$ ideals of norm at most $Q$ have
+$f(\qq)>A_K$. For large $Q$ there remain at least $c_K Q/2$ principal
+ideals in the norm range $[4^{-d}Q,Q]$ with $f(\qq)\le A_K$.
+For each one, Lemma~\ref{lem:count} and
+$\log(1-t)\ge-2t$ for $0\le t\le1/2$ give
+\[
+ \varphi_K(\qq^h)
+  =(\NN\qq)^h\prod_{\pp\mid\qq}(1-1/\NN\pp)
+  \ge (4^{-d}Q)^h \exp(-2A_K).
+\]
+Thus $\sum_{\NN\qq\le Q}\varphi_K(\qq^h)\gg_{K,h}Q^{h+1}$ even if
+we sum only over principal $\qq$. The estimate extends to bounded
+$Q\ge1$ by the unit ideal.
+
+For the centred box $w=0$ use only $a_0=1$ to recover the last sum
+as the left side of \eqref{eq:power}. For \eqref{eq:full} use the same
+test and retain the powers with $Q=B^{1/h}$. In the imaginary
+quadratic setting the principal subfamily alone
+gives the required lower bound in \eqref{eq:element} by the exact
+multiplicity in Section~\ref{sec:applications}. All three families
+include $\alpha=0$. Taking all coefficients on the centred box equal to
+one gives a ratio to $E$ at least $|\mathcal B|\gg_K N$ by the same
+cube argument, using $0\in\mathcal B$ for bounded $N$. The larger of
+the two tests controls half their sum, giving the claimed sharpness.
+
+\begingroup
+\small
+\bibliographystyle{plain}
+\bibliography{refs}
+\endgroup
+\end{document}
