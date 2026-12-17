@@ -6,11 +6,11 @@ A Lean 4.24.0 formalization of the [paper](../paper/main.pdf) with Mathlib v4.24
 
 The only conjectural parameter of the upper bounds is `IdealSieve.NumberFieldJointRadical K`, defined in [Exceptional.lean](IdealSieve/Exceptional.lean). The parameter is a proposition taken as an argument. The deduction of this proposition from Vojta's conjecture is the geometric argument of Section 2 of the paper. The Lean development starts at the displayed affine hypothesis.
 
-For each $m>0$ and $\tau>0$ it requests a nonzero polynomial $P\in K[X_1,\ldots,X_m]$ and a real $C>0$ such that, for every tuple in $(K\setminus\{0,1\})^m$ off $P=0$,
+For each positive integer $m$ and each positive real $\tau$, it requests a nonzero polynomial $P\in K[X_1,\ldots,X_m]$ and a positive real $C$ such that, for every tuple in $(K\setminus\lbrace 0,1\rbrace)^m$ off $P=0$,
 
 $$
-\prod_i H_K(z_i)\le C\,\mathrm N\operatorname{rad}\left(
-\prod_i A_{z_i}D_{z_i}A_{1-z_i}\right)\prod_i H_K(z_i)^\tau.
+\prod_i H_K(z_i)\le C\mathrm N\left(\mathrm{rad}\left(
+\prod_i A_{z_i}D_{z_i}A_{1-z_i}\right)\right)\prod_i H_K(z_i)^\tau.
 $$
 
 Here $D_z$ is the denominator ideal relative to $\mathcal O_K$ and $A_z=zD_z$. The conductor annihilates a class modulo the trace dual $\mathfrak D^{-1}$. The field and the three marks are fixed. Coordinates may repeat. The same polynomial and constant apply to every eligible tuple.
@@ -34,7 +34,7 @@ No assumption on the ideal class group, ramification, a lattice basis chosen to 
 | Corollary 3, elements | `element_sieve` | `standard_elements` |
 | Corollary 4, unequal radii | `rectangle_radical`, `rectangle_power`, `rectangle_full` | `standard_rectangle_radical`, `standard_rectangle_power`, `standard_rectangle_full` |
 
-The local proof in [Pair.lean](IdealSieve/Pair.lean) through [Cluster.lean](IdealSieve/Cluster.lean) fixes one nonzero lift $y$ and sends $x$ to $x/(x-y)$. All bounds are ideal identities or inequalities. The exceptional polynomial is handled by the finite grid bound. The proof does not need a successive-minima or a shearing assumption. [Sieve.lean](IdealSieve/Sieve.lean) includes `budget_sieve` for subfamilies with a common upper bound for $\mathrm N\mathfrak b\cdot\mathrm N\operatorname{rad}\mathfrak b$. The sampling proof uses finite differences and finite grid orthogonality.
+The local proof in [Pair.lean](IdealSieve/Pair.lean) through [Cluster.lean](IdealSieve/Cluster.lean) fixes one nonzero lift $y$ and sends $x$ to $x/(x-y)$. All bounds are ideal identities or inequalities. The exceptional polynomial is handled by the finite grid bound. The proof does not need a successive-minima or a shearing assumption. [Sieve.lean](IdealSieve/Sieve.lean) includes `budget_sieve` for subfamilies with a common upper bound for $\mathrm N\mathfrak b\cdot\mathrm N(\mathrm{rad}(\mathfrak b))$. The sampling proof uses finite differences and finite grid orthogonality.
 
 Further checks include the following.
 
